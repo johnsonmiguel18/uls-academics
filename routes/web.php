@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\Route;
 // November 2026); the Global page is reached from the Academics menu.
 $global = function () {
     Route::get('/', [GlobalController::class, 'index'])->middleware(CachePublicPages::class)->name('global.home');
+    // One page per partner: its stories, announcements, research and events.
+    Route::get('/partners/{slug}', [GlobalController::class, 'partner'])->where('slug', '[a-z0-9-]+')
+        ->middleware(CachePublicPages::class)->name('global.partner');
     // No CSRF token: the page is cached for everyone. Rate limit and a hidden trap field keep spam out.
     Route::post('/inquiries', [GlobalController::class, 'inquire'])
         ->middleware('throttle:5,10')
