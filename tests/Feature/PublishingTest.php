@@ -62,7 +62,9 @@ class PublishingTest extends TestCase
         $admin->assignRole('admin');
         $story = $this->story(['title' => 'Enrollment reminder', 'published_at' => now()->addDays(3)->setTime(9, 0)]);
 
-        $this->actingAs($admin)->get(PublishingTimeline::getUrl())->assertOk()->assertSee('Enrollment reminder')->assertSee('Scheduled');
+        $this->actingAs($admin)->get(PublishingTimeline::getUrl())->assertOk()->assertSee('Enrollment reminder')->assertSee('Scheduled')
+            // Bars are placed in % of the chart, so the chart can stretch to the page width.
+            ->assertSee('%; width: ', false)->assertDontSee('px; width: ', false);
 
         Livewire::test(PublishingTimeline::class)->call('reschedule', $story->id, 2);
 
