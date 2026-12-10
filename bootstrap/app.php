@@ -23,5 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // "tempnam(): file created in the system's temporary directory" means a folder Laravel writes to cannot be
+        // written: say which one and how to fix it, in the log and on the debug page.
+        $exceptions->map(fn (ErrorException $e) => str_contains($e->getMessage(), "file created in the system's temporary directory")
+            ? App\Exceptions\StorageNotWritable::from($e)
+            : $e);
     })->create();
