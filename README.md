@@ -158,12 +158,12 @@ location, payment, sensors and similar off), `Cross-Origin-Opener-Policy`, `Cros
   nonce (`nonce="{{ Vite::cspNonce() }}"` on every `<script>` and `<style>` in Blade). No `style="..."` attributes on public
   pages: colors chosen in the admin (colleges, SDGs) and header photos become classes in one nonce'd `<style>` block
   (`App\Support\Theme`), so the policy needs no `'unsafe-inline'`. Cached pages get each visitor's own nonce. The admin
-  needs `'unsafe-inline'` and `'unsafe-eval'` for Filament and Alpine. It starts in report-only mode (`CSP_REPORT_ONLY=true`):
-  open the main pages and the admin, check the browser console for "Content Security Policy" messages, then set
-  `CSP_REPORT_ONLY=false` to enforce it.
-- **Grade:** public pages are built for an A+ on securityheaders.com: over HTTPS in production, with `CSP_REPORT_ONLY=false`
-  and `TRUSTED_PROXIES` set if a proxy terminates HTTPS (otherwise HSTS is not sent). The admin rates lower because of the
-  two allowances above.
+  needs `'unsafe-inline'` and `'unsafe-eval'` for Filament and Alpine. The policy is enforced by default
+  (`CSP_REPORT_ONLY=false`); `CSP_REPORT_ONLY=true` only reports violations in the browser console, for trying a change.
+- **Grade:** public pages are built for an A+ on securityheaders.com: in production with `APP_URL` on https and
+  `CSP_REPORT_ONLY=false`. HSTS is sent when the visit is HTTPS or `APP_URL` is https, so it also works behind a proxy that
+  ends HTTPS (Cloudflare); set `TRUSTED_PROXIES` anyway, so Laravel sees visitors' IPs. The admin rates lower because of
+  the two allowances above.
 - **Scripts:** `npm run build` obfuscates the site's own scripts (`javascript-obfuscator`, settings in `vite.config.js`; no source
   maps). This only makes them harder to read: browsers still receive and run them, so they must never hold secrets.
   `OBFUSCATE=false npm run build` makes a readable build for debugging. If the build is missing, pages still work without

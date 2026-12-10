@@ -52,9 +52,9 @@ class SecurityHeadersTest extends TestCase
         $response = $this->get('/')->assertOk();
         $this->assertBasicHeaders($response);
 
-        // Report-only by default; nothing is blocked until CSP_REPORT_ONLY=false.
-        $response->assertHeaderMissing('Content-Security-Policy');
-        $policy = $response->headers->get('Content-Security-Policy-Report-Only');
+        // Enforced by default (a report-only policy does not count for the grade).
+        $response->assertHeaderMissing('Content-Security-Policy-Report-Only');
+        $policy = $response->headers->get('Content-Security-Policy');
 
         $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-([^']+)'/", $policy);
         $this->assertStringNotContainsString("'unsafe-eval'", $policy);
@@ -82,7 +82,7 @@ class SecurityHeadersTest extends TestCase
 
         foreach (['/', '/news', '/news?sdg=4', '/news/story', '/colleges/law', '/programs', '/sdgs', '/sdgs/4', '/global'] as $url) {
             $response = $this->get($url)->assertOk();
-            $policy = $response->headers->get('Content-Security-Policy-Report-Only');
+            $policy = $response->headers->get('Content-Security-Policy');
             $this->assertStringNotContainsString("'unsafe-inline'", $policy, $url);
             $this->assertStringNotContainsString("'unsafe-eval'", $policy, $url);
             preg_match("/style-src 'self' 'nonce-([^']+)'/", $policy, $nonce);
@@ -109,11 +109,11 @@ class SecurityHeadersTest extends TestCase
         $second = $this->get('/sdgs')->assertHeader('X-Page-Cache', 'HIT');
 
         foreach ([$first, $second] as $response) {
-            preg_match("/'nonce-([^']+)'/", $response->headers->get('Content-Security-Policy-Report-Only'), $nonce);
+            preg_match("/'nonce-([^']+)'/", $response->headers->get('Content-Security-Policy'), $nonce);
             $this->assertStringContainsString('<style nonce="'.$nonce[1].'"', $response->getContent());
             $this->assertStringNotContainsString('@@csp-nonce@@', $response->getContent());
         }
-        $this->assertNotSame($first->headers->get('Content-Security-Policy-Report-Only'), $second->headers->get('Content-Security-Policy-Report-Only'));
+        $this->assertNotSame($first->headers->get('Content-Security-Policy'), $second->headers->get('Content-Security-Policy'));
 
         // Same page, same ETag, so browsers still get "304 Not Modified".
         $this->assertSame($first->headers->get('ETag'), $second->headers->get('ETag'));
@@ -145,7 +145,7 @@ class SecurityHeadersTest extends TestCase
         $response = $this->getJson('/search/suggestions?q=ab')->assertOk();
 
         $this->assertBasicHeaders($response);
-        $this->assertNotNull($response->headers->get('Content-Security-Policy-Report-Only'));
+        $this->assertNotNull($response->headers->get('Content-Security-Policy'));
     }
 
     public function test_the_admin_gets_the_policy_filament_needs(): void
@@ -153,7 +153,7 @@ class SecurityHeadersTest extends TestCase
         $response = $this->get('/admin/login')->assertOk();
         $this->assertBasicHeaders($response);
 
-        $policy = $response->headers->get('Content-Security-Policy-Report-Only');
+        $policy = $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("script-src 'self' 'unsafe-inline' 'unsafe-eval'", $policy);
         $this->assertStringNotContainsString("'nonce-", $policy); // a nonce would switch 'unsafe-inline' off
         $this->assertStringNotContainsString('ui-avatars.com', $policy);
@@ -173,13 +173,13 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('>SP</text>', base64_decode(substr($src, strlen('data:image/svg+xml;base64,'))));
     }
 
-    public function test_the_policy_is_enforced_when_report_only_is_off(): void
+    public function test_report_only_mode_blocks_nothing(): void
     {
-        config(['security.csp_report_only' => false]);
+        config(['security.csp_report_only' => true]);
 
         $this->get('/news')
-            ->assertHeaderMissing('Content-Security-Policy-Report-Only')
-            ->assertHeader('Content-Security-Policy');
+            ->assertHeaderMissing('Content-Security-Policy')
+            ->assertHeader('Content-Security-Policy-Report-Only');
     }
 
     public function test_hsts_only_over_https_in_production(): void
@@ -201,5 +201,18 @@ class SecurityHeadersTest extends TestCase
         // TRUSTED_PROXIES=* (AppServiceProvider passes it to TrustProxies).
         TrustProxies::at('*');
         $this->get('/news', $forwarded)->assertHeader('Strict-Transport-Security');
+    }
+
+    public function test_hsts_behind_a_proxy_that_ends_https_without_trusted_proxies(): void
+    {
+        // Cloudflare in front, TRUSTED_PROXIES not set: the request looks like plain HTTP, the site's address is https.
+        $this->app['env'] = 'production';
+        config(['app.url' => 'https://academics.example.test']);
+
+        $this->get('http://localhost/news')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+        // Not in local or testing copies, whatever the address.
+        $this->app['env'] = 'local';
+        $this->get('http://localhost/news')->assertHeaderMissing('Strict-Transport-Security');
     }
 }
