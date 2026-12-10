@@ -50,7 +50,7 @@ const obfuscateOwnScripts = {
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/js/site.js'],
+            input: ['resources/js/site.js', 'resources/js/menu.js'],
             refresh: true,
         }),
         tailwindcss(),

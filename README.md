@@ -165,7 +165,8 @@ location, payment, sensors and similar off), `Cross-Origin-Opener-Policy`, `Cros
   ends HTTPS (Cloudflare); set `TRUSTED_PROXIES` anyway, so Laravel sees visitors' IPs. The admin rates lower because of
   the two allowances above.
 - **Scripts:** `npm run build` obfuscates the site's own scripts (`javascript-obfuscator`, settings in `vite.config.js`; no source
-  maps). This only makes them harder to read: browsers still receive and run them, so they must never hold secrets.
+  maps): `site.js`, loaded as a file, and `menu.js` (the mobile menu button), printed inline with the nonce so the menu
+  works without a separate file; without a build the page gets `menu.js` as it is. This only makes them harder to read: browsers still receive and run them, so they must never hold secrets.
   `OBFUSCATE=false npm run build` makes a readable build for debugging. If the build is missing, pages still work without
   their scripts and a warning is logged.
 - **Behind a proxy:** set `TRUSTED_PROXIES` (the proxy's IP, or `*`), so Laravel sees HTTPS and visitors' IPs.

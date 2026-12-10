@@ -104,25 +104,9 @@
 
         </div>
     </header>
-    {{-- Mobile menu: inline (not in site.js) so it works while public/build is missing, stale or still loading.
-         The button's class is not the old ".ac-menu-toggle", so an older site.js build cannot toggle it a second time. --}}
-    <script nonce="{{ Vite::cspNonce() }}">
-        (() => {
-            const toggle = document.querySelector('.ac-nav-toggle');
-            if (! toggle) return;
-            const setOpen = (open) => {
-                document.body.classList.toggle('ac-nav-open', open);
-                toggle.setAttribute('aria-expanded', open);
-            };
-            toggle.addEventListener('click', () => setOpen(! document.body.classList.contains('ac-nav-open')));
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && document.body.classList.contains('ac-nav-open')) {
-                    setOpen(false);
-                    toggle.focus();
-                }
-            });
-        })();
-    </script>
+    {{-- Mobile menu (resources/js/menu.js, obfuscated by the build): inline so it works while site.js is missing, stale
+         or still loading. The button's class is not the old ".ac-menu-toggle", so an older site.js cannot toggle it twice. --}}
+    <script nonce="{{ Vite::cspNonce() }}">{!! \App\Support\Asset::inlineScript('resources/js/menu.js') !!}</script>
 
     {{-- tabindex="-1": "Skip to content" moves keyboard focus here in every browser --}}
     <div id="content" tabindex="-1">
