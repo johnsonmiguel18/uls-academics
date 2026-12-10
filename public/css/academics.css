@@ -891,6 +891,8 @@ button { cursor: pointer; }
     min-height: 26px;
     padding-block: 3px;
 }
+/* ...so breadcrumb items are centered on one line: the taller links and the current page's plain text line up. */
+.ac-breadcrumb, .page-breadcrumb { align-items: center; }
 .news-chip { flex-shrink: 0; min-width: 44px; text-align: center; }
 /* Let the news search shrink to a phone screen (its input otherwise keeps its default width). */
 .news-search { min-width: 0; }
