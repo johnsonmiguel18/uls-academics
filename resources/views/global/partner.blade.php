@@ -65,23 +65,24 @@
         </div>
     </section>
 
-    {{-- Stories by kind, then events: one section, so a partner with a few items does not get page-high gaps --}}
+    {{-- News, Announcements, Research and Events side by side as columns of compact rows (one wide column when
+         there is only one), so a partner with a few items fills the width instead of leaving it empty --}}
     @if ($groups || $events->isNotEmpty())
         <section class="ac-section gl-partner-feed">
-            <div class="ac-container">
+            <div class="ac-container gl-partner-columns">
                 @foreach ($groups as $key => $stories)
                     <div class="gl-partner-group">
-                        @include('academics.partials.section-head', ['section' => ['heading' => $headings[$key]], 'id' => "partner-$key-heading"])
-                        <div class="ac-news-grid">
+                        <h2 class="gl-partner-col-head" id="partner-{{ $key }}-heading">{{ $headings[$key] }} <span>{{ $stories->count() }}</span></h2>
+                        <div class="news-rows" role="list" aria-labelledby="partner-{{ $key }}-heading">
                             @foreach ($stories as $story)
-                                @include('partials.news-card')
+                                <div role="listitem">@include('partials.news-card', ['story' => $story, 'variant' => 'row'])</div>
                             @endforeach
                         </div>
                     </div>
                 @endforeach
                 @if ($events->isNotEmpty())
                     <div class="gl-partner-group">
-                        @include('academics.partials.section-head', ['section' => ['heading' => $label('partner_events')], 'id' => 'partner-events-heading'])
+                        <h2 class="gl-partner-col-head" id="partner-events-heading">{{ $label('partner_events') }} <span>{{ $events->count() }}</span></h2>
                         @include('academics.partials.events', ['showCollege' => true])
                     </div>
                 @endif
