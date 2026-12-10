@@ -40,7 +40,7 @@ class AcademicsController extends Controller
             ...(isset($sections['news']) ? $this->newsFront((int) ($sections['news']['limit'] ?? 3)) : ['featuredNews' => null]),
             'events' => isset($sections['news']) ? AcademicEvent::upcoming()->with('college')->take(4)->get() : collect(),
             'recognitions' => isset($sections['recognitions'])
-                ? array_slice(self::recognitions(), 0, (int) ($sections['recognitions']['limit'] ?? 6))
+                ? array_slice(self::recognitions('academics'), 0, (int) ($sections['recognitions']['limit'] ?? 6))
                 : [],
         ]);
     }
@@ -66,10 +66,16 @@ class AcademicsController extends Controller
         ];
     }
 
-    /** University-wide accreditation and rankings with a name (Site settings → Home page). */
-    public static function recognitions(): array
+    /**
+     * University-wide accreditation and rankings with a name (Site settings → Accreditation and rankings) that are
+     * switched on for $site: 'academics' (home and college pages) or 'global'. Entries without the switch are shown.
+     */
+    public static function recognitions(string $site): array
     {
-        return array_values(array_filter((array) Site::get('recognitions.items', []), fn ($item) => filled($item['name'] ?? null)));
+        abort_unless(in_array($site, ['academics', 'global'], true), 500, "Unknown site: $site");
+
+        return array_values(array_filter((array) Site::get('recognitions.items', []),
+            fn ($item) => filled($item['name'] ?? null) && ($item["show_$site"] ?? true)));
     }
 
     /** [label => number] for the numbers chosen in Site settings; zeros are left out. */
@@ -167,7 +173,7 @@ class AcademicsController extends Controller
             'stats' => $stats,
             'news' => isset($sections['news']) ? $college->news()->published()->latest('published_at')->take(3)->get() : collect(),
             'events' => isset($sections['news']) ? AcademicEvent::upcoming()->where('college_id', $college->id)->take(4)->get() : collect(),
-            'recognitions' => isset($sections['accreditation']) ? self::recognitions() : [],
+            'recognitions' => isset($sections['accreditation']) ? self::recognitions('academics') : [],
         ]);
     }
 

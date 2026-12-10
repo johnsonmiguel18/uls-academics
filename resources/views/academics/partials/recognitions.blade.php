@@ -1,4 +1,5 @@
-{{-- University-wide accreditation and rankings (Site settings → Home page → Accreditation and rankings).
+{{-- University-wide accreditation and rankings (Site settings → Accreditation and rankings), on the Academics
+     home and college pages and the Global page.
      $items: the entries; $level: heading level of each entry (3 under a section heading). --}}
 @php($tag = 'h' . ($level ?? 3))
 <ul class="ac-recognition-grid">
