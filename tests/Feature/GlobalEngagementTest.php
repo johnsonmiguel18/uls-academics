@@ -134,7 +134,7 @@ class GlobalEngagementTest extends TestCase
         $this->seed(GlobalPartnersSeeder::class); // second run adds nothing
 
         $partners = collect(Site::get('global.partners'));
-        $this->assertCount(12, $partners);
+        $this->assertCount(count(GlobalPartnersSeeder::PARTNERS), $partners);
         $this->assertSame('Edited in the admin', $partners->firstWhere('name', 'Panpacific University')['type']);
         $this->assertSame('international', $partners->firstWhere('name', 'Universidade da Paz (UNPAZ)')['scope']);
         Storage::disk('public')->assertExists('partners/unpaz.jpg');
