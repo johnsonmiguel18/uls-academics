@@ -753,6 +753,10 @@ button { cursor: pointer; }
 .ac-topbar .ac-container { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding: 8px 0; color: rgba(255, 255, 255, 0.78); }
 .ac-topbar a { color: #ffffff; text-decoration: none; }
 .ac-topbar a:hover { text-decoration: underline; }
+/* Global pages: Previous page, Academics home, main website, in a row that wraps on phones */
+.ac-topbar-back { display: flex; flex-wrap: wrap; gap: 2px 20px; align-items: center; }
+.ac-topbar-back button { min-height: 26px; padding: 3px 0; border: 0; color: #ffffff; background: none; font: inherit; cursor: pointer; }
+.ac-topbar-back button:hover { text-decoration: underline; }
 
 .ac-masthead { display: flex; gap: 24px; align-items: center; justify-content: space-between; min-height: 76px; }
 

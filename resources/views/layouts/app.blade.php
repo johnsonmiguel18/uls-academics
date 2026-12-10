@@ -46,12 +46,19 @@
     <a class="ac-skip" href="#content">{{ Site::text('a11y.skip_link') }}</a>
 
     <header class="ac-site-header">
-        @if (Site::text('header.topbar_link_label') || Site::get('header.show_contact'))
+        @if (Site::text('header.topbar_link_label') || Site::get('header.show_contact') || $isGlobal)
             <div class="ac-topbar">
                 <div class="ac-container">
+                    {{-- Global pages: ways back to the previous page (menu.js shows it when there is one), the Academics
+                         home and the main website. Labels: Site settings, Global engagement, Labels (back_*). --}}
+                    @if ($isGlobal)<nav class="ac-topbar-back" aria-label="{{ Site::text('global.labels.back_nav') }}">
+                        <button type="button" data-back hidden><span aria-hidden="true">←</span> {{ Site::text('global.labels.back_previous') }}</button>
+                        <a href="{{ route('academics.index') }}"><span aria-hidden="true">←</span> {{ Site::text('global.labels.back_academics') }}</a>
+                    @endif
                     @if (Site::text('header.topbar_link_label') && Site::text('contact.main_site_url'))
                         <a href="{{ Site::text('contact.main_site_url') }}">{{ Site::text('header.topbar_link_label') }} <span aria-hidden="true">↗</span></a>
                     @endif
+                    @if ($isGlobal)</nav>@endif
                     @if (Site::get('header.show_contact'))
                         <span>
                             {{ Site::text('contact.address') }}

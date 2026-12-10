@@ -441,6 +441,10 @@ class SiteContentSeeder extends Seeder
                     'partner_empty_text' => 'Stories, announcements, research and events that mention :partner will appear here.',
                     'partner_contact' => 'Contact the Global Engagement office',
                     'partner_back' => 'All partners',
+                    // Top bar of the Global pages: ways back (screen readers hear the group's name, back_nav)
+                    'back_nav' => 'Go back',
+                    'back_previous' => 'Previous page',
+                    'back_academics' => 'Academics home',
                 ],
             ],
             'not_found' => [
