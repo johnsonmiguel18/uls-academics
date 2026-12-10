@@ -177,7 +177,8 @@ class NewsForm
                                     Textarea::make('og_description')->label('Share description')->rows(3),
                                     TextInput::make('keywords')->label('Keywords')->maxLength(255)
                                         ->helperText('Separated by commas.'),
-                                    TagsInput::make('tags')->label('Tags'),
+                                    TagsInput::make('tags')->label('Tags')
+                                        ->helperText('Add a partner\'s name or short name to show the story on that partner\'s page.'),
                                 ]),
                         ]),
 

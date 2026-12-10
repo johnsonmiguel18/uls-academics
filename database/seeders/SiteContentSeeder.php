@@ -427,6 +427,18 @@ class SiteContentSeeder extends Seeder
                     'form_sent' => 'Thank you. Your inquiry was sent; we will reply by email.',
                     'form_errors' => 'Please check the highlighted fields.',
                     'address_heading' => 'Visit us',
+                    // Partner cards and each partner's page (/global/partners/{name})
+                    'partner_card_more' => 'News and events',
+                    'partners_breadcrumb' => 'Partners',
+                    'partner_colleges' => 'Working with',
+                    'partner_news' => 'News',
+                    'partner_announcements' => 'Announcements',
+                    'partner_research' => 'Research',
+                    'partner_events' => 'Events',
+                    'partner_empty_heading' => 'Nothing posted about this partnership yet',
+                    'partner_empty_text' => 'Stories, announcements, research and events that mention :partner will appear here.',
+                    'partner_contact' => 'Contact the Global Engagement office',
+                    'partner_back' => 'All partners',
                 ],
             ],
             'not_found' => [

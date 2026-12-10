@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\College;
 use App\Models\News;
 use App\Models\PartnershipInquiry;
+use App\Support\Partners;
 use App\Support\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -47,32 +48,45 @@ class GlobalController extends Controller
     {
         // Bots fill the hidden "website" field; pretend success so they move on.
         if ($request->filled('website')) {
-            return redirect(route('global.home') . '#connect')->with('inquiry_sent', true);
+            return redirect(route('global.home').'#connect')->with('inquiry_sent', true);
         }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190'],
             'organization' => ['nullable', 'string', 'max:190'],
-            'interest' => ['nullable', 'string', 'in:' . implode(',', array_keys(Site::get('global.interests', [])))],
+            'interest' => ['nullable', 'string', 'in:'.implode(',', array_keys(Site::get('global.interests', [])))],
             'message' => ['required', 'string', 'max:3000'],
         ]);
 
         PartnershipInquiry::create($data);
 
-        return redirect(route('global.home') . '#connect')->with('inquiry_sent', true);
+        return redirect(route('global.home').'#connect')->with('inquiry_sent', true);
     }
 
-    /** Every published partner: college partners first by college order, then university-wide ones. */
+    /** One partner's page: its details and the stories and events that mention it (App\Support\Partners). */
+    public function partner(string $slug)
+    {
+        $partner = Partners::find($slug);
+        abort_unless($partner, 404);
+
+        // Announcements and research get their own lists; every other category counts as news.
+        $stories = Partners::stories($partner);
+
+        return view('global.partner', [
+            'partner' => $partner,
+            'groups' => array_filter([
+                'news' => $stories->reject(fn ($s) => in_array($s->category, ['announcement', 'research'], true))->values(),
+                'announcements' => $stories->where('category', 'announcement')->values(),
+                'research' => $stories->where('category', 'research')->values(),
+            ], fn ($group) => $group->isNotEmpty()),
+            'events' => Partners::events($partner),
+        ]);
+    }
+
+    /** Every published partner (App\Support\Partners). */
     public static function partners(): Collection
     {
-        $colleges = College::query()->published()->orderBy('sort_order')->get(['id', 'name', 'short_name', 'slug', 'sort_order', 'partners']);
-
-        return $colleges
-            ->flatMap(fn (College $college) => collect($college->partners ?? [])->map(fn ($p) => $p + ['college' => $college]))
-            ->concat(collect(Site::get('global.partners', []))->map(fn ($p) => $p + ['college' => null]))
-            ->filter(fn ($p) => filled($p['name'] ?? null))
-            ->map(fn ($p) => ['scope' => $p['scope'] ?? 'local'] + $p)
-            ->values();
+        return Partners::all();
     }
 }

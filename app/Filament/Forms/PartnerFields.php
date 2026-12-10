@@ -4,10 +4,11 @@ namespace App\Filament\Forms;
 
 use App\Models\Term;
 use App\Support\Sdg;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 
 /**
  * One partner: used for each college's partners (college page) and for the university-wide
@@ -21,13 +22,15 @@ class PartnerFields
             ->label($label)
             ->schema([
                 TextInput::make('name')->required(),
-                \Filament\Forms\Components\FileUpload::make('logo')->label('Logo')
+                FileUpload::make('logo')->label('Logo')
                     ->image()->disk('public')->directory('partners')->visibility('public')->maxSize(2048)
                     ->imagePreviewHeight('80')->helperText('Square or round logo, at least 200 px. Optional.'),
                 TextInput::make('type')->placeholder('Government partner, Partner school, Industry...'),
                 Select::make('scope')->label('Local or international')
                     ->options(fn () => Term::options('partner_scope'))->default(fn () => array_key_first(Term::options('partner_scope'))),
                 TextInput::make('country')->placeholder('Philippines, Japan...'),
+                TextInput::make('aliases')->label('Also known as')->placeholder('USL, Saint Louis Tuguegarao')
+                    ->helperText('Other names stories use, separated by commas. Its page lists the stories and events that mention any of its names.'),
                 TextInput::make('period')->placeholder('Since 2023, 2025–2026, Ongoing...'),
                 Select::make('sdgs')->label('SDGs')->options(fn () => Sdg::options())->multiple(),
                 Textarea::make('description')->rows(3)->columnSpanFull(),
