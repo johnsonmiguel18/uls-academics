@@ -31,12 +31,12 @@ document.querySelectorAll('[data-clamp]').forEach((box) => {
     box.after(button);
 });
 
-// The mobile menu button is handled by a small inline script in layouts/app.blade.php, so it works without this
-// build. The Colleges list is a native <details>, so it works without JavaScript.
+// Header menus (the phone menu button, the dropdowns, closing them): resources/js/menu.js, printed inline by
+// layouts/app.blade.php, so they work without this file.
 
-document.addEventListener('click', (event) => {
-    // Open menus close on a click outside them: the Colleges list, and the news page's "Goals" menu.
-    document.querySelectorAll('.ac-nav-colleges[open], .news-sdg-menu[open]').forEach((menu) => {
+document.addEventListener('pointerdown', (event) => {
+    // The news page's "Goals" menu closes on a tap or click outside it (header menus: menu.js).
+    document.querySelectorAll('.news-sdg-menu[open]').forEach((menu) => {
         if (! menu.contains(event.target)) menu.removeAttribute('open');
     });
 });
