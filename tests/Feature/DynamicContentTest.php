@@ -145,6 +145,9 @@ class DynamicContentTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
         $this->get('/')->assertSee('Edited in the admin');
+        // Saving keeps keys the form does not show, and lists edited in the form replace the saved ones whole.
+        $this->assertSame('About :name', \App\Support\Site::get('recognitions.labels.more'));
+        $this->assertSame(['a' => ['keep' => 1, 'list' => ['y']]], SiteSettings::keepHidden(['a' => ['keep' => 1, 'list' => ['x', 'z']]], ['a' => ['list' => ['y']]]));
 
         // Entries in use cannot be deleted (only hidden).
         $this->college();
