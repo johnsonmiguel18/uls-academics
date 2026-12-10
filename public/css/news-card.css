@@ -650,7 +650,8 @@
         scroll-snap-type: x mandatory;
         scroll-padding-inline: var(--ac-gutter, 20px);
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
+        scrollbar-width: thin; /* thin, so it uses these colors rather than academics.css's -webkit- scrollbar */
+        scrollbar-color: var(--ac-scroll-thumb, #192a8a) transparent;
     }
     .news-rail > .news-card {
         flex: 0 0 80%;
