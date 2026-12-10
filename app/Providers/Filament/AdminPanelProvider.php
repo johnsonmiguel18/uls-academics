@@ -15,6 +15,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            // Every admin page uses the full width of the screen (the sign-in page keeps its own narrow card).
+            ->maxContentWidth(Width::Full)
             ->login()
             ->brandName(fn (): string => Site::text('admin.brand_name') ?: config('app.name'))
         // Same seal + wordmark as the website header (resources/views/filament/brand.blade.php).

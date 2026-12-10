@@ -28,61 +28,65 @@
         </div>
 
         {{-- The chart: names on the left, bars on a day grid on the right --}}
-        <div class="uls-gantt" style="--day: {{ $dayWidth }}px; --w: {{ $width }}px" wire:loading.class="is-loading">
-            <div class="uls-gantt-head">
-                <div class="uls-gantt-side">Story</div>
-                <div class="uls-gantt-days">
-                    @foreach ($days as $day)
-                        <div @class(['uls-gantt-day', 'is-weekend' => $day->isWeekend(), 'is-today' => $day->isToday(), 'is-month' => $day->day === 1])>
-                            @if ($day->day === 1 || $loop->first)<span class="uls-gantt-month">{{ $day->format('M Y') }}</span>@endif
-                            @if ($dayWidth >= 26 || $day->isMonday())<span>{{ $day->format($dayWidth >= 60 ? 'D j' : 'j') }}</span>@endif
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            @forelse ($groups as $group => $items)
-                <div class="uls-gantt-group" role="group" aria-label="{{ $group }}">
-                    <div class="uls-gantt-row uls-gantt-grouprow">
-                        <div class="uls-gantt-side"><strong>{{ $group }}</strong></div>
-                        <div class="uls-gantt-track"></div>
+        {{-- Stretches to the page width; below the smallest day size (--w) it scrolls sideways --}}
+        <div class="uls-gantt" style="--days: {{ $dayCount }}; --w: {{ $width }}px" wire:loading.class="is-loading">
+            <div class="uls-gantt-inner">
+                <div class="uls-gantt-head">
+                    <div class="uls-gantt-side">Story</div>
+                    <div class="uls-gantt-days">
+                        @foreach ($days as $day)
+                            <div @class(['uls-gantt-day', 'is-weekend' => $day->isWeekend(), 'is-today' => $day->isToday(), 'is-month' => $day->day === 1])>
+                                {{-- The first day names its month only if the month has room before the next one starts --}}
+                                @if ($day->day === 1 || ($loop->first && ($day->daysInMonth - $day->day + 1) * $dayWidth >= 72))<span class="uls-gantt-month">{{ $day->format('M Y') }}</span>@endif
+                                @if ($dayWidth >= 16 || $day->isMonday())<span>{{ $day->format($dayWidth >= 40 ? 'D j' : 'j') }}</span>@endif
+                            </div>
+                        @endforeach
                     </div>
-                    @foreach ($items as $item)
-                        <div class="uls-gantt-row">
-                            <div class="uls-gantt-side">
-                                <span class="uls-dot" style="--c: {{ $item['color'] }}" aria-hidden="true"></span>
-                                <a href="{{ $item['url'] }}" class="uls-gantt-name">{{ $item['title'] }}</a>
-                                <span class="uls-gantt-when">{{ $item['when'] }}</span>
-                            </div>
-                            <div class="uls-gantt-track">
-                                <a href="{{ $item['url'] }}"
-                                   @class(['uls-gantt-bar', 'is-' . $item['state'], 'open-start' => $item['openStart'], 'open-end' => $item['openEnd'], 'is-movable' => $item['movable']])
-                                   style="--c: {{ $item['color'] }}; left: {{ $item['left'] }}px; width: {{ $item['width'] }}px"
-                                   aria-label="{{ $item['title'] }}: {{ $item['label'] }}, {{ $item['when'] }}{{ $item['movable'] ? '. Alt and arrow keys move it by a day.' : '' }}"
-                                   @if ($item['movable'])
-                                       x-data="{ x0: 0, dx: 0, dragging: false }"
-                                       x-on:pointerdown="if ($event.button === 0) { x0 = $event.clientX; dx = 0; $el.setPointerCapture($event.pointerId) }"
-                                       x-on:pointermove="if (x0) { dx = $event.clientX - x0; dragging = Math.abs(dx) > 4; $el.style.translate = dragging ? dx + 'px 0' : '' }"
-                                       x-on:pointerup="if (dragging) { const days = Math.round(dx / {{ $dayWidth }}); $el.style.translate = ''; if (days) $wire.reschedule({{ $item['id'] }}, days) } x0 = 0"
-                                       x-on:click="if (dragging) { $event.preventDefault(); dragging = false }"
-                                       x-on:keydown.alt.arrow-right.prevent="$wire.reschedule({{ $item['id'] }}, 1)"
-                                       x-on:keydown.alt.arrow-left.prevent="$wire.reschedule({{ $item['id'] }}, -1)"
-                                       x-bind:class="{ 'is-dragging': dragging }"
-                                   @endif
-                                >
-                                    <span>{{ $item['label'] }} · {{ $item['title'] }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    @endforeach
                 </div>
-            @empty
-                <div class="uls-gantt-row"><div class="uls-gantt-side uls-gantt-empty">Nothing is published or scheduled in these dates.</div><div class="uls-gantt-track"></div></div>
-            @endforelse
 
-            @if ($todayX !== null)
-                <div class="uls-gantt-today" style="left: calc(var(--side) + {{ $todayX }}px)"><span>Today</span></div>
-            @endif
+                @forelse ($groups as $group => $items)
+                    <div class="uls-gantt-group" role="group" aria-label="{{ $group }}">
+                        <div class="uls-gantt-row uls-gantt-grouprow">
+                            <div class="uls-gantt-side"><strong>{{ $group }}</strong></div>
+                            <div class="uls-gantt-track"></div>
+                        </div>
+                        @foreach ($items as $item)
+                            <div class="uls-gantt-row">
+                                <div class="uls-gantt-side">
+                                    <span class="uls-dot" style="--c: {{ $item['color'] }}" aria-hidden="true"></span>
+                                    <a href="{{ $item['url'] }}" class="uls-gantt-name">{{ $item['title'] }}</a>
+                                    <span class="uls-gantt-when">{{ $item['when'] }}</span>
+                                </div>
+                                <div class="uls-gantt-track">
+                                    <a href="{{ $item['url'] }}"
+                                       @class(['uls-gantt-bar', 'is-' . $item['state'], 'open-start' => $item['openStart'], 'open-end' => $item['openEnd'], 'is-movable' => $item['movable'], 'is-narrow' => $item['narrow'], 'label-left' => $item['labelLeft']])
+                                       style="--c: {{ $item['color'] }}; left: {{ $item['left'] }}%; width: {{ $item['width'] }}%"
+                                       aria-label="{{ $item['title'] }}: {{ $item['label'] }}, {{ $item['when'] }}{{ $item['movable'] ? '. Alt and arrow keys move it by a day.' : '' }}"
+                                       @if ($item['movable'])
+                                           x-data="{ x0: 0, dx: 0, dragging: false }"
+                                           x-on:pointerdown="if ($event.button === 0) { x0 = $event.clientX; dx = 0; $el.setPointerCapture($event.pointerId) }"
+                                           x-on:pointermove="if (x0) { dx = $event.clientX - x0; dragging = Math.abs(dx) > 4; $el.style.translate = dragging ? dx + 'px 0' : '' }"
+                                           x-on:pointerup="if (dragging) { const days = Math.round(dx / ($el.parentElement.offsetWidth / {{ $dayCount }})); $el.style.translate = ''; if (days) $wire.reschedule({{ $item['id'] }}, days) } x0 = 0"
+                                           x-on:click="if (dragging) { $event.preventDefault(); dragging = false }"
+                                           x-on:keydown.alt.arrow-right.prevent="$wire.reschedule({{ $item['id'] }}, 1)"
+                                           x-on:keydown.alt.arrow-left.prevent="$wire.reschedule({{ $item['id'] }}, -1)"
+                                           x-bind:class="{ 'is-dragging': dragging }"
+                                       @endif
+                                    >
+                                        <span>{{ $item['label'] }} · {{ $item['title'] }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @empty
+                    <div class="uls-gantt-row"><div class="uls-gantt-side uls-gantt-empty">Nothing is published or scheduled in these dates.</div><div class="uls-gantt-track"></div></div>
+                @endforelse
+
+                @if ($today !== null)
+                    <div class="uls-gantt-today" style="left: calc(var(--side) + (100% - var(--side)) * {{ $today / 100 }})"><span>Today</span></div>
+                @endif
+            </div>
         </div>
 
         <ul class="uls-gantt-legend" aria-label="Legend">

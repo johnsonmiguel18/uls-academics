@@ -31,11 +31,14 @@ class PublishingTimeline extends Page
 
     protected string $view = 'filament.pages.publishing-timeline';
 
-    /** Zoom levels: [days shown, pixels per day, days moved by Previous/Next]. */
+    /**
+     * Zoom levels: [days shown, smallest pixels per day, days moved by Previous/Next]. The chart stretches to the
+     * page width; below these sizes it scrolls sideways.
+     */
     public const ZOOMS = [
-        '2w' => ['2 weeks', 14, 64, 7],
-        '6w' => ['6 weeks', 42, 28, 14],
-        '3m' => ['3 months', 91, 12, 28],
+        '2w' => ['2 weeks', 14, 40, 7],
+        '6w' => ['6 weeks', 42, 16, 14],
+        '3m' => ['3 months', 91, 7, 28],
     ];
 
     public string $zoom = '6w';
@@ -105,8 +108,15 @@ class PublishingTimeline extends Page
         $start = $this->windowStart();
         $end = $this->windowEnd();
 
-        // Position on the timeline in px; bars that start before the window are clipped at 0.
-        $x = fn ($date) => max(0, min($days, $start->diffInDays($date, false))) * $dayWidth;
+        // Position on the timeline in days from the start; bars that start before the window are clipped at 0.
+        $x = fn ($date) => max(0, min($days, $start->diffInDays($date, false)));
+        // Bars as % of the chart width, so they stretch with it. A bar too short for its words shows them beside it.
+        $bar = fn (float $left, float $width) => [
+            'left' => round($left / $days * 100, 4),
+            'width' => round($width / $days * 100, 4),
+            'narrow' => $width * $dayWidth < 120,
+            'labelLeft' => $left > $days * 0.7,
+        ];
 
         $news = NewsResource::getEloquentQuery()
             ->with('college:id,name')
@@ -116,10 +126,10 @@ class PublishingTimeline extends Page
             ->where('status', '!=', 'archived')
             ->orderBy('published_at')
             ->get()
-            ->map(function (News $n) use ($x, $start, $end, $dayWidth) {
+            ->map(function (News $n) use ($x, $bar, $start, $end) {
                 $state = $n->state();
 
-                return [
+                return $bar($x($n->published_at), max(0.5, $x($n->unpublish_at ?? $end) - $x($n->published_at))) + [
                     'id' => $n->id,
                     'type' => 'news',
                     'title' => $n->title,
@@ -127,8 +137,6 @@ class PublishingTimeline extends Page
                     'state' => $state,
                     'label' => News::STATES[$state][0],
                     'color' => News::STATES[$state][1],
-                    'left' => $x($n->published_at),
-                    'width' => max($dayWidth / 2, $x($n->unpublish_at ?? $end) - $x($n->published_at)),
                     'openStart' => $n->published_at->lt($start),
                     'openEnd' => ! $n->unpublish_at || $n->unpublish_at->gt($end),
                     'when' => $n->published_at->format('M j, g:i A') . ($n->unpublish_at ? ' – ' . $n->unpublish_at->format('M j') : ' onward'),
@@ -144,7 +152,7 @@ class PublishingTimeline extends Page
                 ->where(fn ($q) => $q->where('ends_at', '>', $start)->orWhere(fn ($q) => $q->whereNull('ends_at')->where('starts_at', '>=', $start)))
                 ->orderBy('starts_at')
                 ->get()
-                ->map(fn ($e) => [
+                ->map(fn ($e) => $bar($x($e->starts_at), max(1, $x(($e->ends_at ?? $e->starts_at)->endOfDay()) - $x($e->starts_at))) + [
                     'id' => $e->id,
                     'type' => 'event',
                     'title' => $e->title,
@@ -152,8 +160,6 @@ class PublishingTimeline extends Page
                     'state' => 'event',
                     'label' => 'Event',
                     'color' => '#0F766E',
-                    'left' => $x($e->starts_at),
-                    'width' => max($dayWidth, $x(($e->ends_at ?? $e->starts_at)->endOfDay()) - $x($e->starts_at)),
                     'openStart' => $e->starts_at->lt($start),
                     'openEnd' => false,
                     'when' => $e->starts_at->format('M j, g:i A') . ($e->ends_at ? ' – ' . $e->ends_at->format('M j') : ''),
@@ -167,9 +173,10 @@ class PublishingTimeline extends Page
 
         return [
             'days' => collect(range(0, $days - 1))->map(fn ($i) => $start->addDays($i)),
+            'dayCount' => $days,
             'dayWidth' => $dayWidth,
             'width' => $days * $dayWidth,
-            'todayX' => CarbonImmutable::now()->between($start, $end) ? $start->diffInMinutes(now()) / 1440 * $dayWidth : null,
+            'today' => CarbonImmutable::now()->between($start, $end) ? round($start->diffInMinutes(now()) / 1440 / $days * 100, 4) : null,
             'groups' => $rows,
             'start' => $start,
             'end' => $end->subDay(),
