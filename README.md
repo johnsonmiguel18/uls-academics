@@ -100,7 +100,9 @@ own subdomain. Academics pages then stay on `APP_URL`'s host and `/global` redir
 - **Partners**: each college's partner list (college page → Partners) plus the university-wide list in
   Site settings → Global engagement. A partner is entered once and shows on both sites.
   "Local or international" comes from Lists and categories → Partner reach.
-- **Texts, sections, cards, questions, form choices**: Site settings → Global engagement.
+- **Texts, sections, cards, questions, form choices**: Site settings → Global engagement, split into parts
+  (Partners, Menu and search, Top of the page, Sections, Section content, Questions and inquiries, Labels).
+  Tabs have short addresses, e.g. `/admin/site-settings?tab=global-engagement&part=sections`.
 - **Stories**: published news in the categories chosen there (default: Linkages and Partnerships, Extension).
 - **Inquiries**: the "Let's connect" form saves to Admin → Global engagement → Inquiries (badge = new ones).
   No CSRF token, because the page is cached for everyone; a rate limit (5 per 10 minutes) and a hidden

@@ -155,6 +155,30 @@ class DynamicContentTest extends TestCase
         $this->assertTrue(\App\Filament\Resources\Terms\TermResource::canDelete(Term::where('key', 'eteeap')->first()));
     }
 
+    public function test_settings_tabs_have_short_addresses_and_section_rows_keep_their_values(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $this->actingAs($admin);
+
+        // Saving the sections table keeps the link text and count of the sections that use them.
+        Livewire::test(SiteSettings::class)->call('save')->assertHasNoErrors();
+        $stories = collect(\App\Support\Site::get('global.sections'))->firstWhere('type', 'stories');
+        $this->assertNotEmpty($stories['link_label']);
+        $this->assertNotEmpty($stories['limit']);
+
+        // Short tab names in the address; links saved with Filament's long names open the same tab.
+        $this->get(SiteSettings::getUrl(['tab' => 'global-engagement', 'part' => 'sections']))->assertOk();
+        $this->assertSame(['home-page', 'global-engagement'], array_keys(SiteSettings::SHORTCUTS));
+        Livewire::withQueryParams(['tab' => 'global-engagement::data::tab'])->test(SiteSettings::class)
+            ->assertRedirect(SiteSettings::getUrl(['tab' => 'global-engagement']));
+    }
+
+    public function test_admin_pages_use_the_full_width(): void
+    {
+        $this->assertSame(\Filament\Support\Enums\Width::Full, \Filament\Facades\Filament::getPanel('admin')->getMaxContentWidth());
+    }
+
     public function test_college_admins_cannot_open_site_settings(): void
     {
         $user = User::factory()->create(['college_id' => $this->college()->id]);
