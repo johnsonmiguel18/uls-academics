@@ -123,7 +123,7 @@
 
             @case('featured')
                 @if ($featured->isNotEmpty())
-                    <section class="ac-section ac-section-tint" aria-labelledby="featured-heading">
+                    <section class="ac-section ac-section-tint ac-featured" aria-labelledby="featured-heading">
                         <div class="ac-container">
                             @include('academics.partials.section-head', ['section' => $section, 'id' => 'featured-heading', 'link' => route('academics.programs')])
                             <div class="ac-card-grid">
