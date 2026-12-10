@@ -25,9 +25,13 @@
 @section('content')
 <main class="ac-page">
     {{-- Hero: title, search and quick links (Site settings → Home page) --}}
-    <section class="ac-hero ac-hero-home">
-        <div class="ac-container ac-hero-home-grid">
-          <div class="ac-hero-home-text">
+    @php($heroImage = Site::get('home.hero_image'))
+    <section @class(['ac-hero', 'ac-hero-home', 'has-photo' => $heroImage])>
+        @if ($heroImage)
+            @include('academics.partials.hero-photo', ['image' => $heroImage, 'alt' => Site::text('home.hero_image_alt'), 'position' => Site::get('home.hero_image_position')])
+        @endif
+        <div class="ac-container ac-hero-media-grid">
+          <div class="ac-hero-media-text">
             <nav class="ac-breadcrumb" aria-label="{{ \App\Support\Site::text('a11y.breadcrumb') }}">
                 @if (Site::text('home.breadcrumb_parent') && Site::text('contact.main_site_url'))
                     <a href="{{ Site::text('contact.main_site_url') }}">{{ Site::text('home.breadcrumb_parent') }}</a>
@@ -54,16 +58,10 @@
             @endif
           </div>
 
-            {{-- Hero photo (Site settings → Home page → Hero photo); a placeholder with the seal until one is set --}}
-            @if (Site::get('home.hero_image'))
-                <figure class="ac-hero-photo">
-                    <img src="{{ \App\Support\Thumb::url(Site::get('home.hero_image'), 960) }}" width="960" height="720" alt="{{ Site::text('home.hero_image_alt') }}" fetchpriority="high" decoding="async">
-                </figure>
-            @else
-                <div class="ac-hero-photo is-placeholder" aria-hidden="true">
-                    <img src="{{ Site::logo() }}" alt="" width="140" height="140" decoding="async">
-                </div>
-            @endif
+            {{-- No hero photo yet (Site settings → Home page → Hero photo): a placeholder with the seal --}}
+            @unless ($heroImage)
+                @include('academics.partials.hero-placeholder')
+            @endunless
         </div>
     </section>
 

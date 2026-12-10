@@ -26,8 +26,13 @@
 
 @section('content')
 <main class="ac-page">
-    <section class="ac-hero gl-hero">
-        <div class="ac-container">
+    @php($heroImage = Site::get('global.hero.image'))
+    <section @class(['ac-hero', 'gl-hero', 'has-photo' => $heroImage])>
+        @if ($heroImage)
+            @include('academics.partials.hero-photo', ['image' => $heroImage, 'alt' => Site::text('global.hero.image_alt'), 'position' => Site::get('global.hero.image_position')])
+        @endif
+        <div class="ac-container ac-hero-media-grid">
+          <div class="ac-hero-media-text">
             @if (Site::text('global.hero.kicker'))<p class="ac-kicker">{{ Site::text('global.hero.kicker') }}</p>@endif
             <h1>{{ Site::text('global.hero.heading') }} @if (Site::text('global.hero.heading_accent'))<em>{{ Site::text('global.hero.heading_accent') }}</em>@endif</h1>
             @if (Site::text('global.hero.intro'))<p class="ac-lead">{{ Site::text('global.hero.intro') }}</p>@endif
@@ -39,6 +44,11 @@
                     <a class="ac-button ac-button-outline-light" href="#connect">{{ Site::text('global.hero.secondary_label') }}</a>
                 @endif
             </div>
+          </div>
+            {{-- No hero photo yet (Site settings → Global engagement → Hero photo): a placeholder with the seal --}}
+            @unless ($heroImage)
+                @include('academics.partials.hero-placeholder')
+            @endunless
         </div>
     </section>
 
