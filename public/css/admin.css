@@ -1320,3 +1320,6 @@ html:not(.dark) .fi-input-wrp-label {
     .uls-pe-inspector > .fi-tabs { gap: 2px !important; padding: 3px !important; }
     .uls-pe-inspector > .fi-tabs .fi-tabs-item { padding: 6px 8px !important; font-size: 12px; }
 }
+
+/* Site settings: nine tabs; the bar wraps to a second line so none is hidden off to the side */
+.uls-settings-tabs > .fi-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
