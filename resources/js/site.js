@@ -31,11 +31,8 @@ document.querySelectorAll('[data-clamp]').forEach((box) => {
     box.after(button);
 });
 
-// Mobile menu; the Colleges list is a native <details>, so it works without JavaScript.
-document.querySelector('.ac-menu-toggle')?.addEventListener('click', (event) => {
-    const open = document.body.classList.toggle('ac-nav-open');
-    event.currentTarget.setAttribute('aria-expanded', open);
-});
+// The mobile menu button is handled by a small inline script in layouts/app.blade.php, so it works without this
+// build. The Colleges list is a native <details>, so it works without JavaScript.
 
 document.addEventListener('click', (event) => {
     // Open menus close on a click outside them: the Colleges list, and the news page's "Goals" menu.
