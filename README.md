@@ -132,7 +132,7 @@ The database is the single source of truth. Nothing the visitor sees is written 
 
 | Admin screen | What it controls |
 |---|---|
-| **Site → Site settings** | Site and university names, logo, address, phone, links (main website, enrollment, admission); header menu, colleges menu, search box, enroll button; footer text and link columns; home page title, introduction, quick links, numbers and sections; college page sections, numbers, labels; program page sections and labels; program finder, news page, call to action, 404 page; screen reader labels; admin name; page cache and speed measurement settings |
+| **Site → Site settings** | Site and university names, logo, address, phone, links (main website, enrollment, admission); header menu, Offerings menu (colleges, Graduate School, Basic Education by level), search box, enroll button; footer text and link columns; home page title, introduction, quick links, numbers and sections; college page sections, numbers, labels; program page sections and labels; program finder, news page, call to action, 404 page; screen reader labels; admin name; page cache and speed measurement settings |
 | **Site → Lists and categories** | Academic levels, degree types, news categories, document categories, and the 17 SDGs with their colors. Every dropdown, filter, badge and label comes from here |
 | Colleges, Programs, Faculty, Documents, News, Events | The content itself |
 
@@ -187,7 +187,7 @@ Production server (XAMPP); these are server settings, not part of the repository
 - **Page cache**: finished public pages are kept ready (Site settings → Admin and performance, default 10 minutes).
   The cache key changes on every admin save or delete, and a page never outlives the next scheduled change
   (a story going live or down, an event ending). Browsers get `304 Not Modified` when nothing changed.
-  Settings, lists and the colleges menu are cached the same way.
+  Settings, lists and the Offerings menu are cached the same way.
   With `CACHE_STORE=file` and `SESSION_DRIVER=file` a cached page runs no database query at all
   (with `database` it ran 7: 4 cache reads and 3 for the session), about 25% faster to the first byte.
   `redis` works too; use it when several servers share the site.

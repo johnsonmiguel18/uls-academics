@@ -75,12 +75,25 @@
             </button>
 
             <nav class="ac-nav" id="acNav" aria-label="{{ Site::text('a11y.main_navigation') }}">
-                @if (! $isGlobal && Site::text('header.colleges_menu_label') && $navColleges)
+                {{-- Offerings: every published unit, grouped by level. A level with one unit (Graduate School, Basic
+                     Education) is a plain link; one with several (the colleges) gets its heading. --}}
+                @if (! $isGlobal && Site::text('header.colleges_menu_label') && $navOfferings)
                     <details class="ac-nav-colleges">
                         <summary>{{ Site::text('header.colleges_menu_label') }}</summary>
                         <ul>
-                            @foreach ($navColleges as $navCollege)
-                                <li><a href="{{ route('academics.college', $navCollege['slug']) }}">{{ $navCollege['name'] }}</a></li>
+                            @foreach ($navOfferings as $group)
+                                @if (count($group['units']) === 1)
+                                    <li><a href="{{ route('academics.college', $group['units'][0]['slug']) }}">{{ $group['units'][0]['name'] }}</a></li>
+                                @else
+                                    <li class="ac-nav-group">
+                                        <span class="ac-nav-group-heading" id="acNavGroup{{ $loop->index }}">{{ $group['heading'] }}</span>
+                                        <ul aria-labelledby="acNavGroup{{ $loop->index }}">
+                                            @foreach ($group['units'] as $navCollege)
+                                                <li><a href="{{ route('academics.college', $navCollege['slug']) }}">{{ $navCollege['name'] }}</a></li>
+                                            @endforeach
+                                        </ul>
+                                    </li>
+                                @endif
                             @endforeach
                         </ul>
                     </details>

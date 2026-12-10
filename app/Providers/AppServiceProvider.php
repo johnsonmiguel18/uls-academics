@@ -74,14 +74,23 @@ class AppServiceProvider extends ServiceProvider
         // Catch N+1 queries during development and tests (a missing ->with() fails loudly).
         \Illuminate\Database\Eloquent\Model::preventLazyLoading(! $this->app->isProduction());
 
-        // Header and footer both list the published colleges (one small query per page).
-        View::composer('layouts.app', fn ($view) => $view->with(
-            'navColleges',
-            \Illuminate\Support\Facades\Cache::rememberForever(
-                'nav-colleges:' . \App\Support\ContentVersion::current(),
-                fn () => \App\Models\College::published()->get(['name', 'slug'])->map->only('name', 'slug')->all(),
-            ),
-        ));
+        // Header and footer both list the published colleges (one small query per page). The header's Offerings menu
+        // groups them by level (College, Graduate School, Basic Education), the groups in the order of their first unit
+        // in the Colleges list. A group's heading: Site settings (header.offerings_headings), else the level's name.
+        View::composer('layouts.app', function ($view) {
+            $colleges = \Illuminate\Support\Facades\Cache::rememberForever(
+                'nav-colleges:v2:' . \App\Support\ContentVersion::current(),
+                fn () => \App\Models\College::published()->get(['name', 'slug', 'level'])->map->only('name', 'slug', 'level')->all(),
+            );
+
+            $view->with('navColleges', $colleges)->with('navOfferings', collect($colleges)
+                ->groupBy(fn (array $college) => (string) $college['level'])
+                ->map(fn ($units, string $level) => [
+                    'heading' => \App\Support\Site::text("header.offerings_headings.$level") ?: \App\Models\Term::label('level', $level),
+                    'units' => $units->all(),
+                ])
+                ->values()->all());
+        });
         Role::observe(RolePermissionActivityObserver::class);
         Permission::observe(RolePermissionActivityObserver::class);
 

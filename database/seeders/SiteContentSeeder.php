@@ -56,7 +56,9 @@ class SiteContentSeeder extends Seeder
                 'topbar_link_label' => 'University of La Salette main website',
                 'show_contact' => true,
                 'brand_label' => 'Academics',
-                'colleges_menu_label' => 'Colleges',
+                'colleges_menu_label' => 'Offerings',
+                // Offerings menu: heading of a level with more than one unit (keys: Lists and categories, Levels)
+                'offerings_headings' => ['undergraduate' => 'College', 'graduate' => 'Graduate School', 'basic' => 'Basic Education'],
                 'menu' => [
                     ['label' => 'Programs', 'url' => '/programs'],
                     ['label' => 'News', 'url' => '/news'],
