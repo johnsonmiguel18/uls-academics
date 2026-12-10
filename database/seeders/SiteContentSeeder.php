@@ -463,6 +463,7 @@ class SiteContentSeeder extends Seeder
             ],
             'a11y' => [
                 'skip_link' => 'Skip to content',
+                'home_link' => ':name home',
                 'breadcrumb' => 'Breadcrumb',
                 'open_menu' => 'Open menu',
                 'main_navigation' => 'Main navigation',

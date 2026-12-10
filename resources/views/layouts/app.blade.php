@@ -2,7 +2,9 @@
 @php
     // Global Engagement pages pass ['area' => 'global'] to get their own name, menu and button.
     $isGlobal = ($area ?? null) === 'global';
-    $homeUrl = $isGlobal ? route('global.home') : route('academics.index');
+    // The logo always goes to the Academics home, also on Global pages (their menu only links within the page).
+    $homeUrl = route('academics.index');
+    $homeLabel = Site::text('a11y.home_link', ['name' => Site::text('header.brand_label') ?: Site::text('contact.site_name')]);
     $brandLabel = Site::text($isGlobal ? 'global.brand_label' : 'header.brand_label');
     $menuLinks = Site::get($isGlobal ? 'global.menu' : 'header.menu', []);
     // Relative links ("/programs") belong to the Academics site, also when shown on the Global subdomain.
@@ -60,11 +62,13 @@
             </div>
         @endif
         <div class="ac-container ac-masthead">
-            <a class="ac-brand" href="{{ $homeUrl }}" aria-label="{{ $brandLabel ?: Site::text('contact.site_name') }} home">
+            <a class="ac-brand" href="{{ $homeUrl }}" @if ($homeLabel) aria-label="{{ $homeLabel }}" @endif>
                 <img src="{{ Site::logo() }}" alt="" width="48" height="48">
                 @include('partials.wordmark', ['class' => 'ac-wordmark'])
-                @if ($brandLabel)<span class="ac-brand-label">{{ $brandLabel }}</span>@endif
+                @if ($brandLabel && ! $isGlobal)<span class="ac-brand-label">{{ $brandLabel }}</span>@endif
             </a>
+            {{-- On Global pages the section name sits next to the logo, outside the link to the Academics home. --}}
+            @if ($brandLabel && $isGlobal)<span class="ac-brand-label">{{ $brandLabel }}</span>@endif
 
             <button class="ac-nav-toggle" type="button" aria-expanded="false" aria-controls="acNav" aria-label="{{ Site::text('a11y.open_menu') }}">
                 <span></span>
@@ -128,7 +132,7 @@
     <footer class="ac-footer">
         <div class="ac-container ac-footer-grid">
             <div>
-                <a class="ac-brand" href="{{ $homeUrl }}" aria-label="{{ $brandLabel ?: Site::text('contact.site_name') }} home">
+                <a class="ac-brand" href="{{ $homeUrl }}" @if ($homeLabel) aria-label="{{ $homeLabel }}" @endif>
                     <img src="{{ Site::logo() }}" alt="" width="48" height="48" loading="lazy">
                     @include('partials.wordmark', ['class' => 'ac-wordmark'])
                 </a>

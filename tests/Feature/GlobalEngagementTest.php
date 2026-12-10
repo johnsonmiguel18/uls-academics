@@ -76,6 +76,25 @@ class GlobalEngagementTest extends TestCase
         $this->get(route('global.home'))->assertSee('Who we work with')->assertDontSee('A helpful starting point');
     }
 
+    public function test_the_logo_goes_to_the_academics_home_also_on_global_pages(): void
+    {
+        $this->seed(SiteContentSeeder::class);
+        $this->content();
+        $home = route('academics.index');
+
+        foreach ([route('global.home'), route('global.partner', 'dpwh-isabela')] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+
+            // Header and footer logos: the Academics home, named for it; the section name sits outside the link.
+            $this->assertSame(2, substr_count($html, '<a class="ac-brand" href="'.$home.'"  aria-label="Academics home" >'), $page);
+            $this->assertStringNotContainsString('<a class="ac-brand" href="'.route('global.home').'"', $html);
+            $this->assertMatchesRegularExpression('#</a>\s*(?:\{\{--.*?--\}\}\s*)?<span class="ac-brand-label">Global Engagement &amp; Linkages</span>#s', $html);
+        }
+
+        $html = $this->get($home)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<span class="ac-brand-label">Academics</span>\s*</a>#', $html);
+    }
+
     public function test_inquiries_are_saved_and_shown_to_admins(): void
     {
         $this->post(route('global.inquire'), ['name' => 'Ana Cruz', 'email' => 'ana@example.edu', 'organization' => 'Partner U', 'interest' => 'exchange', 'message' => 'Student exchange in 2027?'])
