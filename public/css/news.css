@@ -737,3 +737,6 @@ html {
 }
 .article-prose strong,
 .article-prose b { font-weight: 600; }
+
+/* Article page: "More stories" (up to 3) fill the row instead of leaving a fourth slot empty */
+.article-related .news-cards { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }

@@ -531,7 +531,7 @@ button { cursor: pointer; }
 .ac-college-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 20px; }
 .ac-college-body strong { color: var(--college-ink, var(--ac-heading)); font-family: var(--ac-serif); font-size: 20px; font-weight: 400; line-height: 1.25; }
 .ac-college-body .ac-muted { font-size: 13px; line-height: 1.5; }
-.ac-college-level { color: var(--ac-link); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ac-college-level { color: var(--ac-link); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 
 .ac-tile { gap: 8px; padding: 22px; }
 .ac-tile strong { font-family: var(--ac-serif); font-size: 20px; font-weight: 400; }
@@ -540,7 +540,7 @@ button { cursor: pointer; }
 /* ---------- Program cards ---------- */
 .ac-card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); /* 3 across on desktop: 6 and 24 fill whole rows */
     gap: 20px;
 }
 
@@ -574,7 +574,7 @@ button { cursor: pointer; }
 .ac-program-body h3 a::after { content: ""; position: absolute; inset: 0; } /* whole card clickable */
 .ac-program-card { position: relative; }
 .ac-program-body p { margin: 0; color: var(--ac-muted); font-size: 14px; line-height: 1.55; }
-.ac-program-college { color: var(--ac-link) !important; font-size: 11px !important; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ac-program-college { color: var(--ac-link) !important; font-size: 12px !important; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 
 .ac-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; padding: 0; list-style: none; }
 .ac-facts li { padding: 3px 10px; border-radius: 999px; background: var(--ac-tint); color: var(--ac-ink); font-size: 12px; }
@@ -649,7 +649,7 @@ button { cursor: pointer; }
 .ac-person div span, .ac-person div a { display: block; font-size: 13px; color: var(--ac-muted); }
 .ac-person div a { color: var(--ac-link); }
 
-.ac-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ac-docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 
 .ac-docs a {
     display: flex;
@@ -668,7 +668,18 @@ button { cursor: pointer; }
 .ac-docs small { color: var(--ac-muted); }
 
 .ac-updates.has-events { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 32px; }
-.ac-news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 20px; }
+.ac-news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; }
+
+/* One or two stories: horizontal cards (photo beside the text) that fill the row instead of one narrow card and
+   empty columns. Plain-CSS version of Flowbite's "horizontal card" (MIT; Tailwind md:flex-row, md:w-48 image). */
+.ac-news-grid:has(> :last-child:nth-child(-n+2)) { grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 24px; }
+.ac-news-grid:has(> :last-child:nth-child(-n+2)) > .news-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+.ac-news-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.ac-news-grid:has(> :only-child) > .news-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 40px); max-width: 1040px; }
+.ac-news-grid:has(> :last-child:nth-child(-n+2)) .news-card-body { padding-top: 0; }
+@media (max-width: 600px) {
+    .ac-news-grid:has(> :last-child:nth-child(-n+2)) > .news-card { display: flex; flex-direction: column; } /* phones: stacked again */
+}
 
 .ac-events { margin: 0; padding: 0; list-style: none; }
 .ac-events li { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--ac-line); }
@@ -952,7 +963,7 @@ button { cursor: pointer; }
 .ac-page-college .ac-hero-split { box-shadow: inset 0 -6px 0 var(--college); }
 
 /* ---------- Accreditation and rankings (home page and college pages) ---------- */
-.ac-recognition-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.ac-recognition-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .ac-recognition { display: flex; flex-direction: column; gap: 6px; padding: 24px; border: 1px solid var(--ac-line); border-top: 3px solid var(--ac-accent); border-radius: var(--ac-radius); background: var(--ac-surface); }
 .ac-recognition h3, .ac-recognition h4 { margin: 0; color: var(--ac-heading); font-family: var(--ac-serif); font-size: 22px; font-weight: 400; }
 .ac-recognition p { margin: 0; color: var(--ac-muted); font-size: 14px; line-height: 1.6; }
@@ -1005,3 +1016,16 @@ form.has-suggest { position: relative; }
 .ac-suggest-title { font-weight: 600; }
 .ac-suggest-type { flex: none; color: var(--ac-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 @media (max-width: 900px) { .ac-nav-search .ac-suggest { left: 0; right: auto; width: 100%; } }
+
+/* Phones: program cards as compact rows, photo beside the name, so the program list is about half as long
+   (same horizontal-card pattern as the stories above) */
+@media (max-width: 600px) {
+    .ac-card-grid { gap: 12px; }
+    .ac-card-grid .ac-program-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+    .ac-card-grid .ac-program-media { aspect-ratio: auto; min-height: 100%; }
+    .ac-card-grid .ac-program-media .ac-badge { display: none; } /* the degree is in the program's name */
+    .ac-card-grid .ac-program-media .ac-college-mark { width: 52px; height: 52px; padding: 4px; }
+    .ac-card-grid .ac-program-body { gap: 4px; padding: 14px 16px; }
+    .ac-card-grid .ac-program-body h3 { font-size: 18px; }
+    .ac-card-grid .ac-program-body > p:not(.ac-program-college), .ac-card-grid .ac-facts { display: none; }
+}

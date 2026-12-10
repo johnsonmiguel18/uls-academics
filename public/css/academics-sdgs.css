@@ -27,7 +27,9 @@
 .ac-sdg-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(20px, 4vw, 48px); align-items: end; }
 .ac-sdg-badge { display: grid; place-items: center; width: clamp(96px, 14vw, 160px); aspect-ratio: 1; border-radius: 12px; color: var(--sdg-ink); background: var(--sdg); font-size: clamp(44px, 7vw, 80px); font-weight: 700; line-height: 1; }
 
-.ac-sdg-colleges { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ac-sdg-colleges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Goal page: with colleges but no extension projects (or the other way round), the one list uses the full width */
+.ac-research-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .ac-sdg-colleges li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 14px 16px; border: 1px solid var(--ac-line); border-radius: 8px; background: var(--ac-surface); }
 .ac-sdg-colleges a { font-weight: 700; }
 
