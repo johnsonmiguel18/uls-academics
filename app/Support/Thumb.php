@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Resized WebP copies of large photos for cards and grids, e.g. /thumbs/480/media/photos/law.jpg.webp.
@@ -23,7 +24,7 @@ class Thumb
 
         // Only JPEG/PNG get resized copies; anything else (SVG, GIF, WebP uploads) is served as is.
         if (! preg_match('/\.(jpe?g|png)$/i', $path)) {
-            return asset(($source === 'media' ? 'media/' : 'storage/') . $path);
+            return asset(($source === 'media' ? 'media/' : 'storage/').$path);
         }
 
         return asset("thumbs/$width/$source/$path.webp");
@@ -32,7 +33,24 @@ class Thumb
     /** srcset with both thumbnail sizes, for images shown at different sizes. */
     public static function srcset(string $path, string $source = 'storage'): string
     {
-        return self::url($path, 480, $source) . ' 480w, ' . self::url($path, 960, $source) . ' 960w';
+        return self::url($path, 480, $source).' 480w, '.self::url($path, 960, $source).' 960w';
+    }
+
+    /**
+     * srcset for a photo that fills the screen width (hero banners): the 480 and 960 px copies, plus the uploaded
+     * file itself at its own width when it is larger, so wide and high-density screens get a sharp photo.
+     */
+    public static function bannerSrcset(string $path, string $source = 'storage'): string
+    {
+        $path = ltrim($path, '/');
+        $file = $source === 'media' ? public_path("media/$path") : Storage::disk('public')->path($path);
+        $width = is_file($file) ? (@getimagesize($file)[0] ?? 0) : 0;
+        $sizes = [self::url($path, 480, $source).' 480w', self::url($path, 960, $source).' 960w'];
+        if ($width > 960) {
+            $sizes[] = asset(($source === 'media' ? 'media/' : 'storage/').$path)." {$width}w";
+        }
+
+        return implode(', ', $sizes);
     }
 
     /** Both WebP sizes of an image, made now if missing. Returns how many were written. */
@@ -40,8 +58,8 @@ class Thumb
     {
         $made = 0;
         foreach (self::WIDTHS as $width) {
-            $target = public_path("thumbs/$width/$source/" . ltrim($path, '/') . '.webp');
-            if (! is_file($target) && self::make($width, $source, ltrim($path, '/') . '.webp')) {
+            $target = public_path("thumbs/$width/$source/".ltrim($path, '/').'.webp');
+            if (! is_file($target) && self::make($width, $source, ltrim($path, '/').'.webp')) {
                 $made++;
             }
         }
@@ -58,7 +76,7 @@ class Thumb
         $base = realpath($source === 'media' ? public_path('media') : storage_path('app/public'));
         $webp = str_ends_with($path, '.webp');
         $requested = $webp ? substr($path, 0, -5) : $path;
-        $original = realpath($base . DIRECTORY_SEPARATOR . $requested);
+        $original = realpath($base.DIRECTORY_SEPARATOR.$requested);
 
         // Only real images inside the allowed folder, asked for by their plain path: "../", "./" or "//"
         // would make the copy's path below (built from the URL) differ from the original's and land
@@ -66,7 +84,7 @@ class Thumb
         if (! (in_array($width, self::WIDTHS, true)
             && in_array($source, ['media', 'storage'], true)
             && $base && $original
-            && str_starts_with($original, $base . DIRECTORY_SEPARATOR)
+            && str_starts_with($original, $base.DIRECTORY_SEPARATOR)
             // realpath() gives backslashes on Windows (XAMPP); URLs always use "/".
             && str_replace(DIRECTORY_SEPARATOR, '/', substr($original, strlen($base) + 1)) === $requested
             && preg_match('/\.(jpe?g|png)$/i', $original))) {
@@ -77,7 +95,7 @@ class Thumb
         File::ensureDirectoryExists(dirname($target));
 
         // Written to a temporary name first, so a visitor asking at the same moment never gets half a file.
-        $temp = $target . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $temp = $target.'.'.bin2hex(random_bytes(4)).'.tmp';
         if (! self::resize($original, $temp, $width, $webp)) {
             @unlink($temp);
 

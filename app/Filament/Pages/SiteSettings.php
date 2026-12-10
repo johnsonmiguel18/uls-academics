@@ -144,11 +144,7 @@ class SiteSettings extends Page
                         TextInput::make('home.search_button')->label('Search button'),
                         TextInput::make('home.college_card_link')->label('College card link text'),
                         $links('home.quick_links', 'Quick links under the search box')->columnSpanFull(),
-                        FileUpload::make('home.hero_image')->label('Hero photo')
-                            ->image()->disk('public')->directory('site')->visibility('public')->maxSize(4096)
-                            ->helperText('Shown beside the title, about 4:3 (e.g. 1200 × 900 px). Empty: a placeholder with the university seal.'),
-                        TextInput::make('home.hero_image_alt')->label('Hero photo description (screen readers)')
-                            ->helperText('What the photo shows, e.g. "Students on the university grounds". Leave empty if it is only decorative.'),
+                        ...self::heroPhoto('home.hero_image', 'home.hero_image_alt', 'home.hero_image_position'),
                     ]),
                     Section::make('Numbers')->description('Counted live from the database.')->schema([
                         Repeater::make('home.stats')->hiddenLabel()
@@ -279,6 +275,7 @@ class SiteSettings extends Page
                         Textarea::make('global.hero.intro')->label('Introduction')->rows(2)->columnSpanFull(),
                         TextInput::make('global.hero.primary_label')->label('Button to the partners'),
                         TextInput::make('global.hero.secondary_label')->label('Button to the inquiry form'),
+                        ...self::heroPhoto('global.hero.image', 'global.hero.image_alt', 'global.hero.image_position'),
                     ]),
                     Section::make('Sections')->description('Drag to reorder; switch off to hide.')->schema([
                         self::sections('global.sections', [
@@ -371,6 +368,22 @@ class SiteSettings extends Page
             ->deletable(false)
             ->collapsible()
             ->itemLabel(fn (array $state) => ($types[$state['type'] ?? ''] ?? 'Section').(($state['enabled'] ?? true) ? '' : ' (hidden)'));
+    }
+
+    /** Hero photo fields: the photo, its description for screen readers, and the part to keep when it is cropped. */
+    private static function heroPhoto(string $image, string $alt, string $position): array
+    {
+        return [
+            FileUpload::make($image)->label('Hero photo')
+                ->image()->disk('public')->directory('site')->visibility('public')->maxSize(6144)
+                ->helperText('Fills the whole banner behind the title, cropped to fit (never stretched). Landscape, at least 1920 × 1080 px. Empty: a placeholder with the university seal.'),
+            TextInput::make($alt)->label('Hero photo description (screen readers)')
+                ->helperText('What the photo shows, e.g. "Students on the university grounds". Leave empty if it is only decorative.'),
+            Select::make($position)->label('Part of the photo to keep when cropped')
+                ->options(['center' => 'Middle', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left side', 'right' => 'Right side'])
+                ->default('center')->selectablePlaceholder(false)
+                ->helperText('Wide screens and phones show different parts of the photo; choose where the main subject is.'),
+        ];
     }
 
     /** Home page numbers: fixed counts, plus "programs at level X" for every academic level. */
