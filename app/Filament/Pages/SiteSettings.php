@@ -57,11 +57,26 @@ class SiteSettings extends Page
     public function save(): void
     {
         $setting = SiteSetting::query()->firstOrNew();
-        // Keep keys this form does not show (e.g. settings added by a later update).
-        $setting->data = array_replace($setting->data ?? [], $this->form->getState());
+        // Keep keys this form does not show (e.g. settings added by a later update), at every level.
+        $setting->data = self::keepHidden($setting->data ?? [], $this->form->getState());
         $setting->save();
 
         Notification::make()->title('Site settings saved. The website is updated.')->success()->send();
+    }
+
+    /**
+     * The form's values over the saved ones: groups are merged key by key, so a key the form does not show (such as
+     * recognitions.labels) is kept; lists (repeaters) are replaced whole, so removed items stay removed.
+     */
+    public static function keepHidden(array $saved, array $form): array
+    {
+        foreach ($form as $key => $value) {
+            $saved[$key] = is_array($value) && ! array_is_list($value) && is_array($saved[$key] ?? null) && ! array_is_list($saved[$key])
+                ? self::keepHidden($saved[$key], $value)
+                : $value;
+        }
+
+        return $saved;
     }
 
     public function content(Schema $schema): Schema
