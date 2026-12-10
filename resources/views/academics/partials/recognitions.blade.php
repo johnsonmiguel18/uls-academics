@@ -17,7 +17,7 @@
             @endif
             @if (! empty($item['description']))<p>{{ $item['description'] }}</p>@endif
             @if (! empty($item['url']) && \App\Support\Site::text('recognitions.labels.more'))
-                <a class="ac-link" href="{{ $item['url'] }}" rel="noopener">{{ \App\Support\Site::text('recognitions.labels.more', ['name' => $item['name'] ?? '']) }} <span aria-hidden="true">→</span></a>
+                <a class="ac-link" href="{{ $item['url'] }}" rel="noopener">{{ \App\Support\Site::text('recognitions.labels.more', ['name' => $item['name'] ?? '']) }} <x-ac-icon name="arrow-right" /></a>
             @endif
         </li>
     @endforeach

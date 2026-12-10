@@ -30,7 +30,7 @@
             </ul>
         @endif
         @if (\App\Support\Site::text('program.labels.card_link'))
-            <span class="ac-link">{{ \App\Support\Site::text('program.labels.card_link') }} <span aria-hidden="true">→</span></span>
+            <span class="ac-link">{{ \App\Support\Site::text('program.labels.card_link') }} <x-ac-icon name="arrow-right" /></span>
         @endif
     </div>
 </article>

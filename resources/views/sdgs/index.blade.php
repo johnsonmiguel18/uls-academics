@@ -31,7 +31,7 @@
             <h1 class="ac-sdg-title">{{ Site::text('sdgs.heading') }}</h1>
             @if (Site::text('sdgs.intro'))<p class="ac-lead">{{ Site::text('sdgs.intro') }}</p>@endif
             @if (Site::text('sdgs.report_url') && Site::text('sdgs.report_label'))
-                <a class="ac-button ac-button-light" href="{{ Site::text('sdgs.report_url') }}" rel="noopener">{{ Site::text('sdgs.report_label') }} <span aria-hidden="true">→</span></a>
+                <a class="ac-button ac-button-light" href="{{ Site::text('sdgs.report_url') }}" rel="noopener">{{ Site::text('sdgs.report_label') }} <x-ac-icon name="arrow-right" /></a>
             @endif
         </div>
     </section>

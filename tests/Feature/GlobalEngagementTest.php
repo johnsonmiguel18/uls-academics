@@ -104,8 +104,8 @@ class GlobalEngagementTest extends TestCase
             $html = $this->get($page)->assertOk()->getContent();
             $this->assertSame(1, preg_match('#<nav class="ac-topbar-back" aria-label="Go back">(.*?)</nav>#s', $html, $back), $page);
             // Previous page: hidden until menu.js finds one in the tab's history.
-            $this->assertStringContainsString('<button type="button" data-back hidden><span aria-hidden="true">←</span> Previous page</button>', $back[1]);
-            $this->assertStringContainsString('<a href="'.route('academics.index').'"><span aria-hidden="true">←</span> Academics home</a>', $back[1]);
+            $this->assertMatchesRegularExpression('#<button type="button" data-back hidden><svg class="ac-icon ac-icon-arrow-left"[^>]*aria-hidden="true"[^>]*>.*?</svg> Previous page</button>#s', $back[1]);
+            $this->assertMatchesRegularExpression('#<a href="'.preg_quote(route('academics.index'), '#').'"><svg class="ac-icon ac-icon-arrow-left"[^>]*>.*?</svg> Academics home</a>#s', $back[1]);
             $this->assertStringContainsString('href="'.Site::text('contact.main_site_url').'"', $back[1]);
         }
 

@@ -71,7 +71,7 @@
                 @if ($lead)<p class="ac-lead">{{ $lead }}</p>@endif
                 <div class="ac-hero-actions">
                     @if (isset($shown['programs']) && $label('hero_programs'))
-                        <a class="ac-button ac-button-light" href="#programs">{{ $label('hero_programs') }} <span aria-hidden="true">→</span></a>
+                        <a class="ac-button ac-button-light" href="#programs">{{ $label('hero_programs') }} <x-ac-icon name="arrow-right" /></a>
                     @endif
                     @if (isset($shown['partners']) && $label('hero_partners'))
                         <a class="ac-button ac-button-outline-light" href="#partners">{{ $label('hero_partners') }}</a>
@@ -84,7 +84,7 @@
             @if ($college->dean_name || $college->research_cluster)
                 <aside class="ac-dean-card" aria-label="{{ $college->name }}">
                     @if ($college->programs->isNotEmpty() && $label('dean_card_programs'))
-                        <p class="ac-pill">★ {{ $label('dean_card_programs') }}</p>
+                        <p class="ac-pill"><x-ac-icon name="star" /> {{ $label('dean_card_programs') }}</p>
                     @endif
                     @if ($college->dean_name)
                         <div class="ac-dean">
@@ -105,9 +105,9 @@
                             <span class="ac-kicker">{{ $label('research_cluster') }}</span>
                             <strong>{{ $college->research_cluster }}</strong>
                             @if ($college->research_agenda_url)
-                                <a href="{{ $college->research_agenda_url }}" rel="noopener">{{ $label('see_agenda') }} <span aria-hidden="true">→</span></a>
+                                <a href="{{ $college->research_agenda_url }}" rel="noopener">{{ $label('see_agenda') }} <x-ac-icon name="arrow-right" /></a>
                             @elseif (isset($shown['research']))
-                                <a href="#research">{{ $label('see_research') }} <span aria-hidden="true">→</span></a>
+                                <a href="#research">{{ $label('see_research') }} <x-ac-icon name="arrow-right" /></a>
                             @endif
                         </div>
                     @endif
@@ -199,9 +199,9 @@
                                     @if ($program->majors)<p class="ac-offer-majors">{{ $label('majors') }}: {{ $program->majors }}</p>@endif
                                     @if ($program->summary)<p>{{ $program->summary }}</p>@endif
                                     <div class="ac-offer-links">
-                                        <a href="{{ route('academics.program', $program) }}">{{ $label('program_details') }} <span aria-hidden="true">→</span></a>
+                                        <a href="{{ route('academics.program', $program) }}">{{ $label('program_details') }} <x-ac-icon name="arrow-right" /></a>
                                         @if ($college->email && $label('ask_program'))
-                                            <a href="mailto:{{ $college->email }}?subject={{ rawurlencode(Site::text('college.labels.ask_subject', ['program' => $program->name])) }}">{{ $label('ask_program') }} <span aria-hidden="true">→</span></a>
+                                            <a href="mailto:{{ $college->email }}?subject={{ rawurlencode(Site::text('college.labels.ask_subject', ['program' => $program->name])) }}">{{ $label('ask_program') }} <x-ac-icon name="arrow-right" /></a>
                                         @endif
                                     </div>
                                 </article>
@@ -237,8 +237,8 @@
                                 @if ($college->research_description)<p class="ac-prose">{{ $college->research_description }}</p>@endif
                                 @if ($college->research_coordinator)<p class="ac-small"><strong>{{ $label('research_coordinator') }}:</strong> {{ $college->research_coordinator }}</p>@endif
                                 <div class="ac-hero-actions">
-                                    @if ($college->research_agenda_url)<a class="ac-button ac-button-ghost" href="{{ $college->research_agenda_url }}" rel="noopener">{{ $label('research_agenda') }} <span aria-hidden="true">→</span></a>@endif
-                                    @if ($college->research_repository_url)<a class="ac-button ac-button-ghost" href="{{ $college->research_repository_url }}" rel="noopener">{{ $label('research_repository') }} <span aria-hidden="true">→</span></a>@endif
+                                    @if ($college->research_agenda_url)<a class="ac-button ac-button-ghost" href="{{ $college->research_agenda_url }}" rel="noopener">{{ $label('research_agenda') }} <x-ac-icon name="arrow-right" /></a>@endif
+                                    @if ($college->research_repository_url)<a class="ac-button ac-button-ghost" href="{{ $college->research_repository_url }}" rel="noopener">{{ $label('research_repository') }} <x-ac-icon name="arrow-right" /></a>@endif
                                 </div>
                             </div>
 
@@ -328,7 +328,7 @@
                                     </span>
                                     <h3>{{ $benefit['title'] ?? '' }}</h3>
                                     @if (! empty($benefit['description']))<p>{{ $benefit['description'] }}</p>@endif
-                                    @if (! empty($benefit['url']))<a class="ac-link" href="{{ $benefit['url'] }}" rel="noopener">{{ $label('read_more') }} <span aria-hidden="true">→</span></a>@endif
+                                    @if (! empty($benefit['url']))<a class="ac-link" href="{{ $benefit['url'] }}" rel="noopener">{{ $label('read_more') }} <x-ac-icon name="arrow-right" /></a>@endif
                                 </article>
                             @endforeach
                         </div>
@@ -371,7 +371,7 @@
                                     <h3>{{ $project['title'] ?? '' }}</h3>
                                     <p>{{ $project['description'] ?? '' }}@if (! empty($project['year'])) ({{ $project['year'] }})@endif</p>
                                     @if (! empty($project['url']))
-                                        <div class="ac-project-foot"><a href="{{ $project['url'] }}" rel="noopener">{{ $label('read_more') }} <span aria-hidden="true">→</span></a></div>
+                                        <div class="ac-project-foot"><a href="{{ $project['url'] }}" rel="noopener">{{ $label('read_more') }} <x-ac-icon name="arrow-right" /></a></div>
                                     @endif
                                 </li>
                             @endforeach
