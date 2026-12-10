@@ -782,7 +782,7 @@ button { cursor: pointer; }
 .ac-nav-colleges summary { list-style: none; }
 .ac-nav-colleges summary::-webkit-details-marker { display: none; }
 .ac-nav-colleges summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); }
-.ac-nav-colleges ul {
+.ac-nav-colleges > ul {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
@@ -795,6 +795,17 @@ button { cursor: pointer; }
     background: var(--ac-surface);
     box-shadow: 0 18px 40px rgba(13, 22, 80, 0.2);
     list-style: none;
+}
+/* Offerings groups: a small heading over a level's units (the colleges), a rule between a group and what follows */
+.ac-nav-group > ul { margin: 0; padding: 0; list-style: none; }
+.ac-nav-group-heading { display: block; padding: 8px 12px 4px; color: var(--ac-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ac-nav-colleges > ul > .ac-nav-group + li, .ac-nav-colleges > ul > li + .ac-nav-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ac-line); }
+/* Wide screens: the colleges in two columns and the single units side by side, so the whole menu shows at once */
+@media (min-width: 1081px) {
+    .ac-nav-colleges > ul { display: grid; grid-template-columns: 1fr 1fr; width: min(680px, calc(100vw - 48px)); }
+    .ac-nav-colleges > ul > .ac-nav-group { grid-column: 1 / -1; }
+    .ac-nav-group > ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; }
+    .ac-nav-colleges > ul > .ac-nav-group ~ li:not(.ac-nav-group) { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ac-line); }
 }
 .ac-nav-colleges li a { display: block; padding: 9px 12px; border-radius: 8px; color: var(--ac-ink); font-size: 14px; text-decoration: none; }
 .ac-nav-colleges li a:hover { color: var(--ac-link); background: var(--ac-row-hover, #f0f2fa); }
@@ -837,7 +848,7 @@ button { cursor: pointer; }
     .ac-nav-toggle { display: block; order: 2; }
         .ac-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 12px 20px 20px; background: #192a8a; }
     .ac-nav-open .ac-nav { display: flex; }
-    .ac-nav-colleges ul { position: static; width: auto; margin-top: 6px; }
+    .ac-nav-colleges > ul { position: static; width: auto; max-height: none; margin-top: 6px; }
     .ac-nav-search input { width: 100%; }
     .ac-nav .ac-nav-enroll { margin: 6px 0 0; }
     .ac-footer-grid { grid-template-columns: 1fr 1fr; }

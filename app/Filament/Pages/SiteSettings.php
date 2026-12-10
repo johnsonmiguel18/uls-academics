@@ -136,10 +136,12 @@ class SiteSettings extends Page
                         TextInput::make('header.topbar_link_label')->label('Top bar link to the main website'),
                         Toggle::make('header.show_contact')->label('Show address and phone in the top bar')->inline(false),
                         TextInput::make('header.brand_label')->label('Label next to the logo'),
-                        TextInput::make('header.colleges_menu_label')->label('Colleges menu label')->helperText('Lists every published college automatically. Empty: hide the menu.'),
+                        TextInput::make('header.colleges_menu_label')->label('Offerings menu label')->helperText('Lists every published college, the Graduate School and Basic Education automatically, grouped by level in the order of the Colleges list. Empty: hide the menu.'),
                         TextInput::make('header.search_placeholder')->label('Search box hint')->helperText('Empty: hide the search box.'),
                         TextInput::make('header.enroll_label')->label('Enroll button')->helperText('Links to the online enrollment link. Empty: hide.'),
                         TextInput::make('header.back_to_top')->label('Back-to-top button (screen readers)'),
+                        KeyValue::make('header.offerings_headings')->label('Offerings group headings')->keyLabel('Level key (Lists and categories, Levels)')->valueLabel('Heading')
+                            ->helperText('Shown over a level with more than one unit, such as the colleges. No heading: the level\'s name.')->columnSpanFull(),
                         $links('header.menu', 'Menu links')->columnSpanFull(),
                     ]),
                     Section::make('Footer')->schema([
