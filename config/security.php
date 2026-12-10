@@ -3,11 +3,11 @@
 return [
 
     /*
-    | Content-Security-Policy mode. true (the default): browsers only report violations
-    | (in the console), nothing is blocked. Set CSP_REPORT_ONLY=false once the pages show no
-    | violations, so the policy is enforced.
+    | Content-Security-Policy mode. false (the default): the policy is enforced, as needed for an A+ on
+    | securityheaders.com (a report-only policy does not count). true: browsers only report violations
+    | (in the console) and block nothing, for checking a change to the policy before enforcing it.
     */
-    'csp_report_only' => (bool) env('CSP_REPORT_ONLY', true),
+    'csp_report_only' => (bool) env('CSP_REPORT_ONLY', false),
 
     /*
     | Proxies in front of the site (load balancer, Cloudflare, a reverse proxy): "*" for any,

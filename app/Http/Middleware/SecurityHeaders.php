@@ -57,9 +57,11 @@ class SecurityHeaders
             );
         }
 
-        // Only over HTTPS (behind a proxy this needs TRUSTED_PROXIES), and only in production,
-        // so a local or staging copy never pins a browser to HTTPS.
-        if ($request->isSecure() && app()->isProduction()) {
+        // Only in production, so a local or staging copy never pins a browser to HTTPS. Sent when the visit came
+        // over HTTPS, or when the site's address (APP_URL) is https: behind a proxy that ends HTTPS (Cloudflare)
+        // the request reaches Laravel as plain HTTP unless TRUSTED_PROXIES is set. Browsers ignore this header on
+        // a plain-HTTP response, so it can only take effect over HTTPS.
+        if (app()->isProduction() && ($request->isSecure() || str_starts_with((string) config('app.url'), 'https://'))) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
