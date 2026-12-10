@@ -796,10 +796,10 @@ button { cursor: pointer; }
 /* Room for the colour mode button just above the phone menu's width */
 @media (max-width: 1180px) { .ac-nav-search input { width: 120px; } }
 
-.ac-menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; background: transparent; cursor: pointer; }
-.ac-menu-toggle span, .ac-menu-toggle span::before, .ac-menu-toggle span::after { display: block; width: 20px; height: 2px; margin: auto; background: #ffffff; content: ""; position: relative; }
-.ac-menu-toggle span::before { position: absolute; top: -6px; }
-.ac-menu-toggle span::after { position: absolute; top: 6px; }
+.ac-nav-toggle { display: none; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 10px; background: transparent; cursor: pointer; }
+.ac-nav-toggle span, .ac-nav-toggle span::before, .ac-nav-toggle span::after { display: block; width: 20px; height: 2px; margin: auto; background: #ffffff; content: ""; position: relative; }
+.ac-nav-toggle span::before { position: absolute; top: -6px; }
+.ac-nav-toggle span::after { position: absolute; top: 6px; }
 
 /* Colour mode menu (System, Light, Dark): a header button like the menu button, with a small list under it */
 .ac-masthead > .ac-nav { margin-left: auto; }
@@ -817,7 +817,7 @@ button { cursor: pointer; }
 .ac-subnav { top: 0; }
 
 @media (max-width: 1080px) {
-    .ac-menu-toggle { display: block; order: 2; }
+    .ac-nav-toggle { display: block; order: 2; }
         .ac-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 12px 20px 20px; background: #192a8a; }
     .ac-nav-open .ac-nav { display: flex; }
     .ac-nav-colleges ul { position: static; width: auto; margin-top: 6px; }

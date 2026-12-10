@@ -66,7 +66,7 @@
                 @if ($brandLabel)<span class="ac-brand-label">{{ $brandLabel }}</span>@endif
             </a>
 
-            <button class="ac-menu-toggle" type="button" aria-expanded="false" aria-controls="acNav" aria-label="{{ Site::text('a11y.open_menu') }}">
+            <button class="ac-nav-toggle" type="button" aria-expanded="false" aria-controls="acNav" aria-label="{{ Site::text('a11y.open_menu') }}">
                 <span></span>
             </button>
 
@@ -100,6 +100,25 @@
 
         </div>
     </header>
+    {{-- Mobile menu: inline (not in site.js) so it works while public/build is missing, stale or still loading.
+         The button's class is not the old ".ac-menu-toggle", so an older site.js build cannot toggle it a second time. --}}
+    <script nonce="{{ Vite::cspNonce() }}">
+        (() => {
+            const toggle = document.querySelector('.ac-nav-toggle');
+            if (! toggle) return;
+            const setOpen = (open) => {
+                document.body.classList.toggle('ac-nav-open', open);
+                toggle.setAttribute('aria-expanded', open);
+            };
+            toggle.addEventListener('click', () => setOpen(! document.body.classList.contains('ac-nav-open')));
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && document.body.classList.contains('ac-nav-open')) {
+                    setOpen(false);
+                    toggle.focus();
+                }
+            });
+        })();
+    </script>
 
     {{-- tabindex="-1": "Skip to content" moves keyboard focus here in every browser --}}
     <div id="content" tabindex="-1">
