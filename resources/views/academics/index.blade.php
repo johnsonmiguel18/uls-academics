@@ -32,12 +32,6 @@
         @endif
         <div class="ac-container ac-hero-media-grid">
           <div class="ac-hero-media-text">
-            <nav class="ac-breadcrumb" aria-label="{{ \App\Support\Site::text('a11y.breadcrumb') }}">
-                @if (Site::text('home.breadcrumb_parent') && Site::text('contact.main_site_url'))
-                    <a href="{{ Site::text('contact.main_site_url') }}">{{ Site::text('home.breadcrumb_parent') }}</a>
-                @endif
-                <span aria-current="page">{{ Site::text('header.brand_label') ?: Site::text('contact.site_name') }}</span>
-            </nav>
             @if (Site::text('home.kicker'))<p class="ac-kicker">{{ Site::text('home.kicker') }}</p>@endif
             <h1>{{ Site::text('home.headline') }}</h1>
             @if (Site::text('home.lead'))<p class="ac-lead">{{ Site::text('home.lead') }}</p>@endif

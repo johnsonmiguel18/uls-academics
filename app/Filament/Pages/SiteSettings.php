@@ -156,7 +156,6 @@ class SiteSettings extends Page
                     Section::make('Top of the page')->columns(2)->schema([
                         TextInput::make('home.meta_title')->label('Browser tab title'),
                         Textarea::make('home.meta_description')->label('Search engine description')->rows(2)->maxLength(300),
-                        TextInput::make('home.breadcrumb_parent')->label('Breadcrumb link to the main website'),
                         TextInput::make('home.kicker')->label('Small label above the title'),
                         TextInput::make('home.headline')->label('Title')->required()->columnSpanFull(),
                         Textarea::make('home.lead')->label('Introduction')->rows(3)->columnSpanFull(),

@@ -98,7 +98,6 @@ class SiteContentSeeder extends Seeder
             'home' => [
                 'meta_title' => 'ULS Academics | University of La Salette',
                 'meta_description' => 'Explore the colleges, graduate school and basic education programs of the University of La Salette, Santiago City, Isabela.',
-                'breadcrumb_parent' => 'University of La Salette',
                 'kicker' => 'Academics',
                 'headline' => 'Academic Excellence at ULS',
                 'lead' => 'Ten colleges, a graduate school and basic education, formed in the Salettinian tradition of faith, reconciliation and service. Find the program that fits your calling.',
