@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -22,8 +23,10 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 /**
  * Admin → Site settings: every site-wide text, link, menu, page section and setting of the
@@ -51,6 +54,13 @@ class SiteSettings extends Page
 
     public function mount(): void
     {
+        // Links saved before tabs had short names (?tab=global-engagement::data::tab) open the same tab.
+        if (str_contains((string) request()->query('tab'), '::')) {
+            $this->redirect(static::getUrl(['tab' => Str::before(request()->query('tab'), '::')]));
+
+            return;
+        }
+
         $data = SiteSetting::query()->first()?->data ?? [];
         // Accreditation and rankings saved before the "Show on" switches existed are shown on both sites.
         foreach ($data['recognitions']['items'] ?? [] as $i => $item) {
@@ -98,15 +108,16 @@ class SiteSettings extends Page
 
     public function form(Schema $schema): Schema
     {
-        $links = fn (string $name, string $label) => Repeater::make($name)->label($label)
-            ->schema([TextInput::make('label')->required(), TextInput::make('url')->required()->label('Link')->placeholder('/programs or https://...')])
+        // $table: one row per link; the column headings show the field names, screen readers still get each label.
+        $links = fn (string $name, string $label, bool $table = false) => Repeater::make($name)->label($label)
+            ->schema([TextInput::make('label')->required()->hiddenLabel($table), TextInput::make('url')->required()->label('Link')->placeholder('/programs or https://...')->hiddenLabel($table)])
             ->columns(2)->reorderable()->collapsible()->defaultItems(0)->itemLabel(fn (array $state) => $state['label'] ?? null);
 
         $placeholders = 'Placeholders: :college = college name, :short = short name (or full name).';
 
         return $schema->statePath('data')->components([
             // All nine tabs visible: the bar wraps to a second line instead of hiding tabs off to the side.
-            Tabs::make()->persistTabInQueryString()->extraAttributes(['class' => 'uls-settings-tabs'])->tabs([
+            Tabs::make()->persistTabInQueryString()->extraAttributes(['class' => 'uls-settings-tabs'])->tabs(self::shortKeys([
                 Tab::make('General')->icon(Heroicon::OutlinedBuildingOffice2)->schema([
                     Section::make('University and contact')->columns(2)->schema([
                         TextInput::make('contact.site_name')->label('Site name')->required()->helperText('Browser tabs and search results.'),
@@ -182,7 +193,7 @@ class SiteSettings extends Page
                         self::sections('home.sections', [
                             'stats' => 'Numbers', 'colleges' => 'Colleges', 'featured' => 'Featured programs',
                             'recognitions' => 'Accreditation and rankings', 'news' => 'News and events', 'cta' => 'Enrollment call to action',
-                        ], withLink: true),
+                        ], links: ['colleges', 'featured', 'news'], counts: ['featured', 'news', 'recognitions']),
                     ]),
                 ]),
 
@@ -305,62 +316,94 @@ class SiteSettings extends Page
                 ]),
 
                 Tab::make('Global engagement')->icon(Heroicon::OutlinedLink)->schema([
-                    Section::make('University-wide partners')
-                        ->description("Partners not tied to one college. College partners are edited on each college's page and appear here automatically.")
-                        ->schema([PartnerFields::repeater('global.partners', 'Partners')]),
-                    Section::make('Site and menu')
-                        ->description(fn () => 'Address: '.route('global.home').(config('app.global_domain') ? '' : '. Set GLOBAL_DOMAIN in .env to serve it on its own subdomain.'))
-                        ->columns(2)->schema([
-                            TextInput::make('global.brand_label')->label('Name next to the logo'),
-                            TextInput::make('global.meta_title')->label('Browser tab title'),
-                            Textarea::make('global.meta_description')->label('Search engine description')->rows(2)->maxLength(300)->columnSpanFull(),
-                            $links('global.menu', 'Menu links (#about, #partners, #opportunities, #stories jump to sections)')->columnSpanFull(),
-                            TextInput::make('global.menu_button')->label('Menu button (jumps to the inquiry form)'),
+                    // One part at a time instead of one very long page; the open part is kept in the address (&part=...).
+                    Tabs::make('Global engagement parts')->persistTabInQueryString('part')->contained(false)
+                        ->extraAttributes(['class' => 'uls-settings-tabs'])->tabs(self::shortKeys([
+                        Tab::make('Partners')->icon(Heroicon::OutlinedBuildingLibrary)->schema([
+                            Section::make('University-wide partners')
+                                ->description("Partners not tied to one college. College partners are edited on each college's page and appear here automatically.")
+                                ->schema([PartnerFields::repeater('global.partners', 'Partners')]),
                         ]),
-                    Section::make('Top of the page')->columns(2)->schema([
-                        TextInput::make('global.hero.kicker')->label('Small label above the title'),
-                        TextInput::make('global.hero.heading')->label('Title'),
-                        TextInput::make('global.hero.heading_accent')->label('Second line of the title (italic)'),
-                        Textarea::make('global.hero.intro')->label('Introduction')->rows(2)->columnSpanFull(),
-                        TextInput::make('global.hero.primary_label')->label('Button to the partners'),
-                        TextInput::make('global.hero.secondary_label')->label('Button to the inquiry form'),
-                        ...self::heroPhoto('global.hero.image', 'global.hero.image_alt', 'global.hero.image_position'),
-                    ]),
-                    Section::make('Sections')->description('Drag to reorder; switch off to hide.')->schema([
-                        self::sections('global.sections', [
-                            'pathways' => 'Ways to work with us', 'about' => 'About', 'partners' => 'Partners',
-                            'opportunities' => 'Opportunities', 'sdg' => 'Partnerships for the Goals (SDG 17)',
-                            'recognitions' => 'Accreditation and rankings', 'stories' => 'Stories', 'faq' => 'Questions', 'connect' => 'Inquiry form',
-                        ], withLink: true),
-                    ]),
-                    Section::make('Section content')->columns(2)->collapsible()->schema([
-                        Repeater::make('global.pathways')->label('Ways to work with us: cards')
-                            ->schema([TextInput::make('title')->required(), Textarea::make('text')->rows(2)])
-                            ->columns(2)->reorderable()->defaultItems(0)->collapsible()
-                            ->itemLabel(fn (array $state) => $state['title'] ?? null)->columnSpanFull(),
-                        Textarea::make('global.about')->label('About (blank line between paragraphs)')->rows(6)->columnSpanFull(),
-                        Textarea::make('global.partners_intro')->label('Partners introduction')->rows(2)->columnSpanFull(),
-                        Repeater::make('global.opportunities')->label('Opportunities: cards')
-                            ->schema([TextInput::make('title')->required(), Textarea::make('text')->rows(2)])
-                            ->columns(2)->reorderable()->defaultItems(0)->collapsible()
-                            ->itemLabel(fn (array $state) => $state['title'] ?? null)->columnSpanFull(),
-                        TextInput::make('global.exchange_heading')->label('Exchange panel heading'),
-                        Textarea::make('global.exchange_note')->label('Exchange panel note')->rows(2),
-                        Repeater::make('global.exchange_items')->label('Exchange panel items')->simple(TextInput::make('text')->required())
-                            ->reorderable()->defaultItems(0)->columnSpanFull(),
-                        Textarea::make('global.sdg_text')->label('Partnerships for the Goals text')->rows(3)->columnSpanFull(),
-                        Select::make('global.story_categories')->label('Stories: news categories to show')->multiple()
-                            ->options(fn () => Term::options('news_category'))->helperText('Empty: all news.')->columnSpanFull(),
-                        Repeater::make('global.faq')->label('Questions')
-                            ->schema([TextInput::make('question')->required(), Textarea::make('answer')->rows(3)->required()])
-                            ->reorderable()->defaultItems(0)->collapsible()->itemLabel(fn (array $state) => $state['question'] ?? null)->columnSpanFull(),
-                        Textarea::make('global.connect_text')->label('Inquiry form introduction')->rows(2)->columnSpanFull(),
-                        KeyValue::make('global.interests')->label('Inquiry form: areas of interest')->keyLabel('Code (saved with inquiries)')->valueLabel('Shown as')->columnSpanFull(),
-                    ]),
-                    Section::make('Labels')->collapsed()->schema([
-                        KeyValue::make('global.labels')->hiddenLabel()->helperText('Placeholders: :shown and :count.')
-                            ->addable(false)->deletable(false)->editableKeys(false),
-                    ]),
+                        Tab::make('Menu and search')->icon(Heroicon::OutlinedBars3)->schema([
+                            Section::make('Site and menu')
+                                ->description(fn () => 'Address: '.route('global.home').(config('app.global_domain') ? '' : '. Set GLOBAL_DOMAIN in .env to serve it on its own subdomain.'))
+                                ->columns(2)->schema([
+                                    TextInput::make('global.brand_label')->label('Name next to the logo'),
+                                    TextInput::make('global.meta_title')->label('Browser tab title'),
+                                    Textarea::make('global.meta_description')->label('Search engine description')->rows(2)->maxLength(300)->columnSpanFull(),
+                                    $links('global.menu', 'Menu links', table: true)
+                                        ->helperText('#about, #partners, #opportunities and #stories jump to those sections of the page.')
+                                        ->table([TableColumn::make('Label')->markAsRequired(), TableColumn::make('Link')->markAsRequired()])
+                                        ->addActionLabel('Add menu link')->columnSpanFull(),
+                                    TextInput::make('global.menu_button')->label('Menu button (jumps to the inquiry form)'),
+                                ]),
+                        ]),
+                        Tab::make('Top of the page')->icon(Heroicon::OutlinedPhoto)->schema([
+                            Section::make('Top of the page')->columns(2)->schema([
+                                TextInput::make('global.hero.kicker')->label('Small label above the title'),
+                                TextInput::make('global.hero.heading')->label('Title'),
+                                TextInput::make('global.hero.heading_accent')->label('Second line of the title (italic)'),
+                                Textarea::make('global.hero.intro')->label('Introduction')->rows(2)->columnSpanFull(),
+                                TextInput::make('global.hero.primary_label')->label('Button to the partners'),
+                                TextInput::make('global.hero.secondary_label')->label('Button to the inquiry form'),
+                                ...self::heroPhoto('global.hero.image', 'global.hero.image_alt', 'global.hero.image_position'),
+                            ]),
+                        ]),
+                        Tab::make('Sections')->icon(Heroicon::OutlinedQueueList)->schema([
+                            Section::make('Sections')->description('Drag to reorder; switch off to hide.')->schema([
+                                self::sections('global.sections', [
+                                    'pathways' => 'Ways to work with us', 'about' => 'About', 'partners' => 'Partners',
+                                    'opportunities' => 'Opportunities', 'sdg' => 'Partnerships for the Goals (SDG 17)',
+                                    'recognitions' => 'Accreditation and rankings', 'stories' => 'Stories', 'faq' => 'Questions', 'connect' => 'Inquiry form',
+                                ], links: ['stories'], counts: ['recognitions', 'stories']),
+                            ]),
+                        ]),
+                        Tab::make('Section content')->icon(Heroicon::OutlinedDocumentText)->schema([
+                            Section::make('Ways to work with us')->schema([
+                                Repeater::make('global.pathways')->hiddenLabel()
+                                    ->schema([TextInput::make('title')->required(), Textarea::make('text')->rows(2)])
+                                    ->columns(2)->reorderable()->defaultItems(0)->collapsible()->collapsed()->addActionLabel('Add card')
+                                    ->itemLabel(fn (array $state) => $state['title'] ?? null),
+                            ]),
+                            Section::make('About and partners')->schema([
+                                Textarea::make('global.about')->label('About (blank line between paragraphs)')->rows(6),
+                                Textarea::make('global.partners_intro')->label('Partners introduction')->rows(2),
+                            ]),
+                            Section::make('Opportunities')->columns(2)->schema([
+                                Repeater::make('global.opportunities')->label('Cards')
+                                    ->schema([TextInput::make('title')->required(), Textarea::make('text')->rows(2)])
+                                    ->columns(2)->reorderable()->defaultItems(0)->collapsible()->collapsed()->addActionLabel('Add card')
+                                    ->itemLabel(fn (array $state) => $state['title'] ?? null)->columnSpanFull(),
+                                TextInput::make('global.exchange_heading')->label('Exchange panel heading'),
+                                Textarea::make('global.exchange_note')->label('Exchange panel note')->rows(2),
+                                Repeater::make('global.exchange_items')->label('Exchange panel items')->simple(TextInput::make('text')->required())
+                                    ->reorderable()->defaultItems(0)->addActionLabel('Add item')->columnSpanFull(),
+                            ]),
+                            Section::make('Partnerships for the Goals and stories')->schema([
+                                Textarea::make('global.sdg_text')->label('Partnerships for the Goals text')->rows(3),
+                                Select::make('global.story_categories')->label('Stories: news categories to show')->multiple()
+                                    ->options(fn () => Term::options('news_category'))->helperText('Empty: all news.'),
+                            ]),
+                        ]),
+                        Tab::make('Questions and inquiries')->icon(Heroicon::OutlinedChatBubbleLeftRight)->schema([
+                            Section::make('Questions')->schema([
+                                Repeater::make('global.faq')->hiddenLabel()
+                                    ->schema([TextInput::make('question')->required(), Textarea::make('answer')->rows(3)->required()])
+                                    ->reorderable()->defaultItems(0)->collapsible()->collapsed()->addActionLabel('Add question')
+                                    ->itemLabel(fn (array $state) => $state['question'] ?? null),
+                            ]),
+                            Section::make('Inquiry form')->schema([
+                                Textarea::make('global.connect_text')->label('Introduction')->rows(2),
+                                KeyValue::make('global.interests')->label('Areas of interest')->keyLabel('Code (saved with inquiries)')->valueLabel('Shown as')
+                                    ->addActionLabel('Add area'),
+                            ]),
+                        ]),
+                        Tab::make('Labels')->icon(Heroicon::OutlinedTag)->schema([
+                            Section::make('Labels')->description('Small texts on the Global page. Placeholders: :shown and :count.')->schema([
+                                KeyValue::make('global.labels')->hiddenLabel()->addable(false)->deletable(false)->editableKeys(false),
+                            ]),
+                        ]),
+                    ])),
                 ]),
 
                 Tab::make('SDG pages')->icon(Heroicon::OutlinedGlobeAlt)->schema([
@@ -391,29 +434,48 @@ class SiteSettings extends Page
                             ->helperText('Share of visits that report loading speed (Core Web Vitals) to the dashboard. 0 = off.'),
                     ]),
                 ]),
-            ]),
+            ])),
         ]);
     }
 
-    /** Fixed list of page sections: reorder, switch on/off, edit headings. Sections cannot be added or removed. */
-    private static function sections(string $name, array $types, bool $withNav = false, bool $withKicker = true, bool $withLink = false): Repeater
+    /**
+     * Tabs named in the address by their title alone (?tab=global-engagement), not Filament's longer default
+     * (?tab=global-engagement::data::tab).
+     */
+    private static function shortKeys(array $tabs): array
     {
+        return array_map(fn (Tab $tab) => $tab->key(Str::slug($tab->getLabel()), isInheritable: false), $tabs);
+    }
+
+    /**
+     * Fixed list of page sections: reorder, switch on/off, edit headings. Sections cannot be added or removed.
+     * Shown as a table, one row per section. $links: sections with a link button; $counts: sections that show a
+     * number of items. Other rows leave those cells empty.
+     */
+    private static function sections(string $name, array $types, bool $withNav = false, bool $withKicker = true, array $links = [], array $counts = []): Repeater
+    {
+        $for = fn (array $only) => fn (Get $get) => in_array($get('type'), $only, true);
+
+        $fields = array_filter([
+            'Section' => Select::make('type')->options($types)->disabled()->dehydrated()->hiddenLabel(),
+            'Shown' => Toggle::make('enabled')->hiddenLabel()->default(true),
+            'In-page menu label' => $withNav ? TextInput::make('nav_label')->hiddenLabel() : null,
+            'Small label' => $withKicker ? TextInput::make('kicker')->hiddenLabel() : null,
+            'Heading' => TextInput::make('heading')->hiddenLabel(),
+            'Link text' => $links ? TextInput::make('link_label')->hiddenLabel()->visible($for($links)) : null,
+            'How many' => $counts ? TextInput::make('limit')->hiddenLabel()->numeric()->minValue(1)->maxValue(24)->visible($for($counts)) : null,
+        ]);
+
         return Repeater::make($name)->hiddenLabel()
-            ->schema(array_values(array_filter([
-                Select::make('type')->options($types)->disabled()->dehydrated()->label('Section'),
-                Toggle::make('enabled')->label('Shown')->default(true)->inline(false),
-                $withNav ? TextInput::make('nav_label')->label('In-page menu label') : null,
-                $withKicker ? TextInput::make('kicker')->label('Small label') : null,
-                TextInput::make('heading')->label('Heading'),
-                $withLink ? TextInput::make('link_label')->label('Link text') : null,
-                $withLink ? TextInput::make('limit')->label('How many')->numeric()->minValue(1)->maxValue(24) : null,
-            ])))
-            ->columns(3)
+            ->schema(array_values($fields))
+            // Fixed widths for the short cells; Heading takes the rest of the row.
+            ->table(array_map(fn (string $label) => TableColumn::make($label)->width(match ($label) {
+                'Section' => '13rem', 'Shown' => '4.5rem', 'Small label', 'In-page menu label' => '10rem',
+                'Link text' => '9rem', 'How many' => '5.5rem', default => null,
+            }), array_keys($fields)))
             ->reorderable()
             ->addable(false)
-            ->deletable(false)
-            ->collapsible()
-            ->itemLabel(fn (array $state) => ($types[$state['type'] ?? ''] ?? 'Section').(($state['enabled'] ?? true) ? '' : ' (hidden)'));
+            ->deletable(false);
     }
 
     /**
@@ -421,8 +483,8 @@ class SiteSettings extends Page
      * engagement (partners and the Global page, under the Global engagement group). "Site settings" stays
      * highlighted for the other tabs only.
      */
-    public const SHORTCUTS = ['home-page::data::tab' => ['Home page', 'Site', Heroicon::OutlinedHome, 0],
-        'global-engagement::data::tab' => ['Partners and Global page', 'Global engagement', Heroicon::OutlinedGlobeAlt, 2]];
+    public const SHORTCUTS = ['home-page' => ['Home page', 'Site', Heroicon::OutlinedHome, 0],
+        'global-engagement' => ['Partners and Global page', 'Global engagement', Heroicon::OutlinedGlobeAlt, 2]];
 
     public static function getNavigationItems(): array
     {
