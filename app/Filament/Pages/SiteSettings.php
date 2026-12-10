@@ -85,7 +85,8 @@ class SiteSettings extends Page
         $placeholders = 'Placeholders: :college = college name, :short = short name (or full name).';
 
         return $schema->statePath('data')->components([
-            Tabs::make()->persistTabInQueryString()->tabs([
+            // All nine tabs visible: the bar wraps to a second line instead of hiding tabs off to the side.
+            Tabs::make()->persistTabInQueryString()->extraAttributes(['class' => 'uls-settings-tabs'])->tabs([
                 Tab::make('General')->icon(Heroicon::OutlinedBuildingOffice2)->schema([
                     Section::make('University and contact')->columns(2)->schema([
                         TextInput::make('contact.site_name')->label('Site name')->required()->helperText('Browser tabs and search results.'),
@@ -259,6 +260,9 @@ class SiteSettings extends Page
                 ]),
 
                 Tab::make('Global engagement')->icon(Heroicon::OutlinedLink)->schema([
+                    Section::make('University-wide partners')
+                        ->description("Partners not tied to one college. College partners are edited on each college's page and appear here automatically.")
+                        ->schema([PartnerFields::repeater('global.partners', 'Partners')]),
                     Section::make('Site and menu')
                         ->description(fn () => 'Address: '.route('global.home').(config('app.global_domain') ? '' : '. Set GLOBAL_DOMAIN in .env to serve it on its own subdomain.'))
                         ->columns(2)->schema([
@@ -308,9 +312,6 @@ class SiteSettings extends Page
                         Textarea::make('global.connect_text')->label('Inquiry form introduction')->rows(2)->columnSpanFull(),
                         KeyValue::make('global.interests')->label('Inquiry form: areas of interest')->keyLabel('Code (saved with inquiries)')->valueLabel('Shown as')->columnSpanFull(),
                     ]),
-                    Section::make('University-wide partners')
-                        ->description("Partners not tied to one college. College partners are edited on each college's page and appear here automatically.")
-                        ->schema([PartnerFields::repeater('global.partners', 'Partners')]),
                     Section::make('Labels')->collapsed()->schema([
                         KeyValue::make('global.labels')->hiddenLabel()->helperText('Placeholders: :shown and :count.')
                             ->addable(false)->deletable(false)->editableKeys(false),
@@ -368,6 +369,32 @@ class SiteSettings extends Page
             ->deletable(false)
             ->collapsible()
             ->itemLabel(fn (array $state) => ($types[$state['type'] ?? ''] ?? 'Section').(($state['enabled'] ?? true) ? '' : ' (hidden)'));
+    }
+
+    /**
+     * Sidebar shortcuts straight to the tabs people look for elsewhere: Home page (under Site) and Global
+     * engagement (partners and the Global page, under the Global engagement group). "Site settings" stays
+     * highlighted for the other tabs only.
+     */
+    public const SHORTCUTS = ['home-page::data::tab' => ['Home page', 'Site', Heroicon::OutlinedHome, 0],
+        'global-engagement::data::tab' => ['Partners and Global page', 'Global engagement', Heroicon::OutlinedGlobeAlt, 2]];
+
+    public static function getNavigationItems(): array
+    {
+        $onSettings = fn () => request()->routeIs(static::getRouteName());
+
+        $items = array_map(
+            fn ($item) => $item->isActiveWhen(fn () => $onSettings() && ! array_key_exists((string) request()->query('tab'), self::SHORTCUTS)),
+            parent::getNavigationItems(),
+        );
+        foreach (self::SHORTCUTS as $tab => [$label, $group, $icon, $sort]) {
+            $items[] = \Filament\Navigation\NavigationItem::make($label)
+                ->url(fn () => static::getUrl(['tab' => $tab]))
+                ->icon($icon)->group($group)->sort($sort)
+                ->isActiveWhen(fn () => $onSettings() && request()->query('tab') === $tab);
+        }
+
+        return $items;
     }
 
     /** Hero photo fields: the photo, its description for screen readers, and the part to keep when it is cropped. */
