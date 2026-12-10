@@ -449,6 +449,18 @@ class SiteContentSeeder extends Seeder
                 'primary_label' => 'Find a program',
                 'secondary_label' => 'Academics home',
             ],
+            // Other error pages (resources/views/errors/status.blade.php). Shown only when APP_DEBUG is off.
+            'errors' => [
+                'server' => ['kicker' => 'Error 500', 'heading' => 'Something went wrong on our side',
+                    'text' => 'This page could not be loaded. Please try again in a few minutes. If it keeps happening, let us know and mention the reference below.'],
+                'maintenance' => ['kicker' => 'Back soon', 'heading' => 'The site is being updated',
+                    'text' => 'We are making a few improvements. Please check back in a few minutes.'],
+                'expired' => ['kicker' => 'Page expired', 'heading' => 'This page has expired',
+                    'text' => 'For your security, forms expire after a while. Go back, reload the page and try again.'],
+                'too_many' => ['kicker' => 'Too many requests', 'heading' => 'Please wait a moment',
+                    'text' => 'We received a lot of requests from your connection in a short time. Wait a minute, then try again.'],
+                'labels' => ['retry' => 'Try again', 'home' => 'Academics home', 'reference' => 'Reference: :reference'],
+            ],
             'a11y' => [
                 'skip_link' => 'Skip to content',
                 'breadcrumb' => 'Breadcrumb',

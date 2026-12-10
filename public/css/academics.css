@@ -1053,3 +1053,7 @@ form.has-suggest { position: relative; }
     .ac-college-body .ac-muted { display: none; } /* program count and dean: on the college page */
     .ac-featured .ac-card-grid > :nth-child(n + 5) { display: none; }
 }
+
+/* Error pages (404, 500, 503, 419, 429): text, buttons and the reference spaced apart. */
+.ac-error-body { display: grid; justify-items: start; gap: 24px; }
+.ac-error-body > * { margin: 0; }

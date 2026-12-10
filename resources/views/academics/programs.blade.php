@@ -13,7 +13,7 @@
 @push('styles')<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/academics-finder.css') }}">@endpush
 
 @section('content')
-{{-- Labels: Site settings → Finder, news, 404. Filter choices: Admin → Lists and categories. --}}
+{{-- Labels: Site settings → Finder, news, error pages. Filter choices: Admin → Lists and categories. --}}
 @php
     $active = array_filter($filters);
     $label = fn (string $key, array $replace = []) => Site::text("finder.labels.$key", $replace);
