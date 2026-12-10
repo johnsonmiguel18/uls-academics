@@ -7,8 +7,10 @@ use App\Models\College;
 use App\Models\News;
 use App\Models\SiteSetting;
 use App\Support\Partners;
+use Database\Seeders\GlobalPartnersSeeder;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Each partner's page (/global/partners/{name}): its stories, announcements, research and events. */
@@ -90,5 +92,24 @@ class PartnerPagesTest extends TestCase
 
         $this->get('/global/partners/no-such-partner')->assertNotFound();
         $this->get('/global/partners/Bad_Slug')->assertNotFound();
+    }
+
+    public function test_seeded_partners_without_a_logo_get_a_card_and_a_page(): void
+    {
+        Storage::fake('public');
+        $this->seed(GlobalPartnersSeeder::class);
+        $this->seed(GlobalPartnersSeeder::class); // adds missing names only
+
+        $names = collect(SiteSetting::query()->first()->data['global']['partners'])->pluck('name');
+        $this->assertSame(1, $names->filter(fn ($n) => $n === 'Quantum Computing Society of the Philippines (QCSP)')->count());
+        $this->assertSame(1, $names->filter(fn ($n) => $n === 'Panpacific University')->count()); // existing entry kept, not doubled
+
+        $url = route('global.partner', 'quantum-computing-society-of-the-philippines-qcsp');
+        $this->get(route('global.home'))->assertOk()
+            ->assertSee('Quantum Computing Society of the Philippines (QCSP)')
+            ->assertSee('class="ac-partner-link" href="'.$url.'"', false);
+        $this->get($url)->assertOk()
+            ->assertSee('<h1>Quantum Computing Society of the Philippines (QCSP)</h1>', false)
+            ->assertSee('Professional organization · Philippines · Local');
     }
 }

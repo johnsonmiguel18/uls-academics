@@ -31,6 +31,7 @@ class GlobalPartnersSeeder extends Seeder
         ['De La Salle University-Dasmariñas (DLSU-D)', 'Partner university', 'local', 'Dasmariñas, Cavite', 'dlsu-dasmarinas.png'],
         ['Philippine National Volunteer Service Coordinating Agency (PNVSCA)', 'Agency partner', 'local', 'Philippines', 'pnvsca.png'],
         ['Philippine National Red Cross, Santiago City Chapter', 'Agency partner', 'local', 'Santiago City, Isabela', 'red-cross-santiago.png'],
+        ['Quantum Computing Society of the Philippines (QCSP)', 'Professional organization', 'local', 'Philippines', null],
     ];
 
     public function run(): void
