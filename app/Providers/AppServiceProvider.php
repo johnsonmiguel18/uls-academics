@@ -24,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Compiled templates: a private temp folder when storage/framework/views cannot be written (App\Support\WritableStorage).
+        config(['view.compiled' => \App\Support\WritableStorage::viewsPath(config('view.compiled') ?: storage_path('framework/views'))]);
     }
 
     /**
