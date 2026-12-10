@@ -256,7 +256,7 @@ class SiteSettings extends Page
                     ]),
                 ]),
 
-                Tab::make('Finder, news, 404')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
+                Tab::make('Finder, news, error pages')->icon(Heroicon::OutlinedMagnifyingGlass)->schema([
                     Section::make('Program finder')->columns(2)->schema([
                         TextInput::make('finder.meta_title')->label('Browser tab title'),
                         TextInput::make('finder.heading')->label('Title'),
@@ -288,6 +288,19 @@ class SiteSettings extends Page
                         TextInput::make('not_found.primary_label')->label('Button to the program finder'),
                         TextInput::make('not_found.secondary_label')->label('Button to the home page'),
                     ]),
+                    Section::make('Other error pages')
+                        ->description('Shown when a page fails to load (500), during maintenance (503), when a form has expired (419) and after too many requests (429).')
+                        ->collapsed()->columns(3)->schema([
+                            ...collect(['server' => 'Server error (500)', 'maintenance' => 'Maintenance (503)', 'expired' => 'Form expired (419)', 'too_many' => 'Too many requests (429)'])
+                                ->flatMap(fn (string $name, string $key) => [
+                                    TextInput::make("errors.$key.kicker")->label("$name: small label"),
+                                    TextInput::make("errors.$key.heading")->label("$name: heading"),
+                                    Textarea::make("errors.$key.text")->label("$name: text")->rows(2),
+                                ])->all(),
+                            TextInput::make('errors.labels.retry')->label('Button to load the page again'),
+                            TextInput::make('errors.labels.home')->label('Button to the home page'),
+                            TextInput::make('errors.labels.reference')->label('Error reference (500)')->helperText(':reference = a code also written in the error log.'),
+                        ]),
                 ]),
 
                 Tab::make('Global engagement')->icon(Heroicon::OutlinedLink)->schema([

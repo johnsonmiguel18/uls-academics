@@ -4,7 +4,7 @@
 
 @section('title', Site::text('not_found.heading') . ' | ' . Site::text('contact.site_name'))
 
-{{-- Text: Site settings → Finder, news, 404 → Page not found --}}
+{{-- Text: Site settings → Finder, news, error pages → Page not found --}}
 @section('content')
 <main class="ac-page">
     <section class="ac-hero ac-hero-compact">
@@ -14,7 +14,7 @@
         </div>
     </section>
     <section class="ac-section">
-        <div class="ac-container">
+        <div class="ac-container ac-error-body">
             @if (Site::text('not_found.text'))<p class="ac-prose">{{ Site::text('not_found.text') }}</p>@endif
             <div class="ac-hero-actions">
                 @if (Site::text('not_found.primary_label'))<a class="ac-button" href="{{ route('academics.programs') }}">{{ Site::text('not_found.primary_label') }}</a>@endif

@@ -28,4 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->map(fn (ErrorException $e) => str_contains($e->getMessage(), "file created in the system's temporary directory")
             ? App\Exceptions\StorageNotWritable::from($e)
             : $e);
+        // The code on the error page, written with the error, so a visitor's report matches a log entry.
+        $exceptions->context(fn () => ['reference' => App\Support\ErrorReference::current()]);
     })->create();

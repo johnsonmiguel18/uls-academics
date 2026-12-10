@@ -1,4 +1,4 @@
-{{-- Enrollment call to action (Site settings → Finder, news, 404 → Enrollment call to action). --}}
+{{-- Enrollment call to action (Site settings → Finder, news, error pages → Enrollment call to action). --}}
 @use('App\Support\Site')
 @if (Site::text('cta.heading'))
     <section class="ac-cta" aria-labelledby="cta-heading">

@@ -14,7 +14,9 @@ class Theme
 {
     public static function css(): string
     {
-        return once(function () {
+        // Cached until the next content change (colleges and lists bump ContentVersion), like the site settings: one
+        // query less per page, and error pages still get their colors when the database is down.
+        return once(fn () => \Illuminate\Support\Facades\Cache::rememberForever('theme-css:'.ContentVersion::current(), function () {
             $rules = [];
 
             foreach (Sdg::goals() as $n => [, $color, $ink, $tint, $tintInk]) {
@@ -32,7 +34,7 @@ class Theme
             }
 
             return implode('', $rules);
-        });
+        }));
     }
 
     /**
