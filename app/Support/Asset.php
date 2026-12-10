@@ -32,4 +32,26 @@ class Asset
 
         return false;
     }
+
+    /**
+     * A small script to print inline (with the CSP nonce): the obfuscated build of resources/js/... when "npm run build"
+     * has made one, else the source file as it is, so the page never depends on a separate script file.
+     */
+    public static function inlineScript(string $source): string
+    {
+        $code = str_replace('</script', '<\\/script', (function () use ($source) {
+            if (! \Illuminate\Support\Facades\Vite::isRunningHot() && is_file(public_path('build/manifest.json'))) {
+                try {
+                    return \Illuminate\Support\Facades\Vite::content($source);
+                } catch (\Throwable) {
+                    // A build from before this script existed: use the source below.
+                }
+            }
+
+            return (string) @file_get_contents(base_path($source));
+        })());
+
+        // In a function of its own, so the obfuscator's helper names do not become globals.
+        return $code === '' ? '' : "(() => {\n{$code}\n})();";
+    }
 }
