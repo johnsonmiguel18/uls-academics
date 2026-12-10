@@ -51,7 +51,12 @@ class SiteSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(SiteSetting::query()->first()?->data ?? []);
+        $data = SiteSetting::query()->first()?->data ?? [];
+        // Accreditation and rankings saved before the "Show on" switches existed are shown on both sites.
+        foreach ($data['recognitions']['items'] ?? [] as $i => $item) {
+            $data['recognitions']['items'][$i] = $item + ['show_academics' => true, 'show_global' => true];
+        }
+        $this->form->fill($data);
     }
 
     public function save(): void
@@ -172,9 +177,18 @@ class SiteSettings extends Page
                             ->columns(3)->reorderable()->defaultItems(0)->addActionLabel('Add number')
                             ->itemLabel(fn (array $state) => $state['label'] ?? null),
                     ]),
-                    Section::make('Accreditation and rankings')
-                        ->description('University-wide, shown on the home page and in the Accreditation section of every college page. Program accreditations are added on each program.')
-                        ->collapsed()->schema([
+                    Section::make('Sections')->description('Drag to reorder; switch off to hide.')->schema([
+                        self::sections('home.sections', [
+                            'stats' => 'Numbers', 'colleges' => 'Colleges', 'featured' => 'Featured programs',
+                            'recognitions' => 'Accreditation and rankings', 'news' => 'News and events', 'cta' => 'Enrollment call to action',
+                        ], withLink: true),
+                    ]),
+                ]),
+
+                Tab::make('Accreditation and rankings')->icon(Heroicon::OutlinedTrophy)->schema([
+                    Section::make('University-wide accreditation and rankings')
+                        ->description('Choose where each entry appears. Academics: the home page and the Accreditation section of every college page. Global: the Accreditation and rankings section of the Global page. Turn each section on or off, and reorder it, under Home page → Sections and Global engagement → Sections. Program accreditations are added on each program.')
+                        ->schema([
                             Repeater::make('recognitions.items')->hiddenLabel()
                                 ->schema([
                                     TextInput::make('name')->label('Short name')->required()->placeholder('e.g. PACUCOA'),
@@ -186,15 +200,17 @@ class SiteSettings extends Page
                                     TextInput::make('url')->label('Link')->url(),
                                     FileUpload::make('logo')->label('Logo')
                                         ->image()->disk('public')->directory('recognitions')->visibility('public')->maxSize(1024),
+                                    // Entries saved before these switches existed are switched on when the page loads (mount).
+                                    Toggle::make('show_academics')->label('Show on Academics')->default(true)->inline(false),
+                                    Toggle::make('show_global')->label('Show on Global')->default(true)->inline(false),
                                 ])
                                 ->columns(2)->reorderable()->collapsible()->defaultItems(0)->addActionLabel('Add accreditation or ranking')
                                 ->itemLabel(fn (array $state) => $state['name'] ?? null),
                         ]),
-                    Section::make('Sections')->description('Drag to reorder; switch off to hide.')->schema([
-                        self::sections('home.sections', [
-                            'stats' => 'Numbers', 'colleges' => 'Colleges', 'featured' => 'Featured programs',
-                            'recognitions' => 'Accreditation and rankings', 'news' => 'News and events', 'cta' => 'Enrollment call to action',
-                        ], withLink: true),
+                    Section::make('Labels')->collapsed()->schema([
+                        KeyValue::make('recognitions.labels')->hiddenLabel()
+                            ->helperText('more: the link under an entry that has a link. :name = the entry\'s short name. Leave it empty to hide these links.')
+                            ->addable(false)->deletable(false)->editableKeys(false),
                     ]),
                 ]),
 
@@ -300,7 +316,7 @@ class SiteSettings extends Page
                         self::sections('global.sections', [
                             'pathways' => 'Ways to work with us', 'about' => 'About', 'partners' => 'Partners',
                             'opportunities' => 'Opportunities', 'sdg' => 'Partnerships for the Goals (SDG 17)',
-                            'stories' => 'Stories', 'faq' => 'Questions', 'connect' => 'Inquiry form',
+                            'recognitions' => 'Accreditation and rankings', 'stories' => 'Stories', 'faq' => 'Questions', 'connect' => 'Inquiry form',
                         ], withLink: true),
                     ]),
                     Section::make('Section content')->columns(2)->collapsible()->schema([

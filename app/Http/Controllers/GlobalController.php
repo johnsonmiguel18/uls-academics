@@ -41,6 +41,9 @@ class GlobalController extends Controller
             ],
             'colleges' => $partners->pluck('college')->filter()->unique('id')->sortBy('sort_order')->values(),
             'stories' => $stories,
+            'recognitions' => isset($sections['recognitions'])
+                ? array_slice(AcademicsController::recognitions('global'), 0, (int) ($sections['recognitions']['limit'] ?? 6))
+                : [],
         ]);
     }
 

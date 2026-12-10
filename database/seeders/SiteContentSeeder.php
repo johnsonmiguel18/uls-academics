@@ -202,15 +202,15 @@ class SiteContentSeeder extends Seeder
                     'resources_kicker' => 'Resources', 'resources_heading' => 'Documents and downloads',
                 ],
             ],
-            // University-wide accreditation and rankings (Site settings → Home page → Recognitions). What each body is;
+            // University-wide accreditation and rankings (Site settings → Accreditation and rankings). What each body is;
             // the University's own results (levels, ranks, years) are filled in by the admin.
             'recognitions' => [
                 'items' => [
-                    ['name' => 'PACUCOA', 'full_name' => 'Philippine Association of Colleges and Universities Commission on Accreditation', 'result' => '', 'year' => '', 'url' => '',
+                    ['name' => 'PACUCOA', 'full_name' => 'Philippine Association of Colleges and Universities Commission on Accreditation', 'result' => '', 'year' => '', 'url' => '', 'show_academics' => true, 'show_global' => true,
                         'description' => 'Accredits the programs of private colleges and universities in the Philippines through peer review against quality standards.'],
-                    ['name' => 'UI GreenMetric', 'full_name' => 'UI GreenMetric World University Rankings', 'result' => '', 'year' => '', 'url' => '',
+                    ['name' => 'UI GreenMetric', 'full_name' => 'UI GreenMetric World University Rankings', 'result' => '', 'year' => '', 'url' => '', 'show_academics' => true, 'show_global' => true,
                         'description' => 'Ranks universities worldwide on campus sustainability: setting and infrastructure, energy and climate change, waste, water, transportation, and education and research.'],
-                    ['name' => 'WURI', 'full_name' => "World's Universities with Real Impact", 'result' => '', 'year' => '', 'url' => '',
+                    ['name' => 'WURI', 'full_name' => "World's Universities with Real Impact", 'result' => '', 'year' => '', 'url' => '', 'show_academics' => true, 'show_global' => true,
                         'description' => 'Ranks universities on their real-world impact: industrial application, entrepreneurship, ethical values, and student mobility and openness.'],
                 ],
                 'labels' => ['more' => 'About :name'],
@@ -360,6 +360,7 @@ class SiteContentSeeder extends Seeder
                     ['type' => 'about', 'enabled' => true, 'kicker' => 'About', 'heading' => 'Rooted in faith. Connected through a shared purpose.'],
                     ['type' => 'partners', 'enabled' => true, 'kicker' => 'Linkages', 'heading' => 'Our school partners'],
                     ['type' => 'opportunities', 'enabled' => true, 'kicker' => 'Opportunities', 'heading' => "Explore what's possible"],
+                    ['type' => 'recognitions', 'enabled' => true, 'kicker' => 'Quality and recognition', 'heading' => 'Accreditation, rankings and recognition', 'link_label' => '', 'limit' => 6],
                     ['type' => 'sdg', 'enabled' => true, 'kicker' => 'SDG 17', 'heading' => 'Partnerships for the Goals'],
                     ['type' => 'stories', 'enabled' => true, 'kicker' => 'Stories', 'heading' => 'Partnerships in action', 'link_label' => 'More stories', 'limit' => 3],
                     ['type' => 'faq', 'enabled' => true, 'kicker' => 'Questions', 'heading' => 'A helpful starting point'],

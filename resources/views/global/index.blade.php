@@ -162,6 +162,17 @@
                 </section>
                 @break
 
+            @case('recognitions')
+                @if ($recognitions)
+                    <section class="ac-section" id="recognitions" aria-labelledby="recognitions-heading">
+                        <div class="ac-container">
+                            @include('academics.partials.section-head', ['id' => 'recognitions-heading'])
+                            @include('academics.partials.recognitions', ['items' => $recognitions])
+                        </div>
+                    </section>
+                @endif
+                @break
+
             @case('sdg')
                 @php($goal17 = \App\Support\Sdg::goals()[17] ?? null)
                 <section @class(['ac-section', 'gl-sdg', 'sdg-17' => $goal17]) aria-labelledby="sdg-heading">
