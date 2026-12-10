@@ -27,7 +27,7 @@
 }
 
 .ac-check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
-.ac-check input { width: 18px; height: 18px; accent-color: var(--ac-link); }
+.ac-check input { width: 24px; height: 24px; accent-color: var(--ac-link); }
 .ac-filter-actions { display: flex; grid-column: span 3; gap: 10px; justify-content: flex-end; }
 
 .ac-result-count { margin: 24px 0 18px; color: var(--ac-muted); font-size: 14px; }

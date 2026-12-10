@@ -1029,3 +1029,27 @@ form.has-suggest { position: relative; }
     .ac-card-grid .ac-program-body h3 { font-size: 18px; }
     .ac-card-grid .ac-program-body > p:not(.ac-program-college), .ac-card-grid .ac-facts { display: none; }
 }
+
+/* Program cards without their own photo: a light tint of the college color with the seal, so a long list of
+   placeholders stays calm and the program names lead (the college color stays on the card's top rule) */
+.ac-program-media.is-placeholder {
+    background-color: var(--ac-media);
+    background-color: color-mix(in srgb, var(--college, #192a8a) 14%, #ffffff);
+    background-image: radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.7), transparent 50%);
+}
+.ac-program-media.is-placeholder .ac-badge { box-shadow: 0 0 0 1px var(--ac-line); }
+
+/* Home on phones: colleges as compact rows (seal beside the name) and at most four featured programs,
+   so the page is much shorter; "Find a program" leads to the rest */
+@media (max-width: 600px) {
+    .ac-college-grid { gap: 10px; }
+    .ac-college-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); }
+    .ac-college-card .ac-college-media { aspect-ratio: auto; min-height: 100%; }
+    .ac-college-card .ac-college-mark { width: 60px; height: 60px; padding: 4px; }
+    .ac-college-card .ac-monogram { font-size: 18px; }
+    .ac-college-card .ac-monogram.is-long { font-size: 11px; }
+    .ac-college-body { gap: 4px; padding: 14px 16px; }
+    .ac-college-body strong { font-size: 18px; }
+    .ac-college-body .ac-muted { display: none; } /* program count and dean: on the college page */
+    .ac-featured .ac-card-grid > :nth-child(n + 5) { display: none; }
+}

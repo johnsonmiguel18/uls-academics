@@ -145,7 +145,7 @@ class SiteContentSeeder extends Seeder
                     ['type' => 'extension', 'enabled' => true, 'nav_label' => 'Extension', 'kicker' => 'Community extension', 'heading' => 'Work that serves communities'],
                     ['type' => 'faculty', 'enabled' => true, 'nav_label' => 'Faculty', 'kicker' => 'Faculty directory', 'heading' => 'Our faculty'],
                     ['type' => 'resources', 'enabled' => true, 'nav_label' => 'Resources', 'kicker' => 'Facilities', 'heading' => 'Where we learn'],
-                    ['type' => 'news', 'enabled' => true, 'nav_label' => 'News', 'kicker' => 'Latest from :short', 'heading' => 'News and articles'],
+                    ['type' => 'news', 'enabled' => true, 'nav_label' => 'News', 'kicker' => 'Latest from :short', 'heading' => 'News and announcements'],
                 ],
                 'labels' => [
                     'hero_programs' => 'Our programs',
