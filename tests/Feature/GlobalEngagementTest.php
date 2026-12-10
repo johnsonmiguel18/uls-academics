@@ -95,6 +95,23 @@ class GlobalEngagementTest extends TestCase
         $this->assertMatchesRegularExpression('#<span class="ac-brand-label">Academics</span>\s*</a>#', $html);
     }
 
+    public function test_global_pages_offer_ways_back_in_the_top_bar(): void
+    {
+        $this->seed(SiteContentSeeder::class);
+        $this->content();
+
+        foreach ([route('global.home'), route('global.partner', 'dpwh-isabela')] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('#<nav class="ac-topbar-back" aria-label="Go back">(.*?)</nav>#s', $html, $back), $page);
+            // Previous page: hidden until menu.js finds one in the tab's history.
+            $this->assertStringContainsString('<button type="button" data-back hidden><span aria-hidden="true">←</span> Previous page</button>', $back[1]);
+            $this->assertStringContainsString('<a href="'.route('academics.index').'"><span aria-hidden="true">←</span> Academics home</a>', $back[1]);
+            $this->assertStringContainsString('href="'.Site::text('contact.main_site_url').'"', $back[1]);
+        }
+
+        $this->assertStringNotContainsString('ac-topbar-back', $this->get(route('academics.index'))->getContent());
+    }
+
     public function test_inquiries_are_saved_and_shown_to_admins(): void
     {
         $this->post(route('global.inquire'), ['name' => 'Ana Cruz', 'email' => 'ana@example.edu', 'organization' => 'Partner U', 'interest' => 'exchange', 'message' => 'Student exchange in 2027?'])

@@ -1,4 +1,5 @@
-// Header menus: the phone menu button and the dropdowns in the menu (<details>, which open without JavaScript).
+// Header menus: the phone menu button, the dropdowns in the menu (<details>, which open without JavaScript), and the
+// Global pages' "Previous page" button.
 // Printed inline in layouts/app.blade.php (App\Support\Asset::inlineScript, with the CSP nonce), so it works as soon
 // as the header is parsed, also while site.js is loading, missing or stale. The production build obfuscates it like
 // site.js; without a build the page gets this file as it is.
@@ -24,6 +25,13 @@
     // Choosing a link in the phone menu closes it, also a link to a section of the same page.
     nav?.addEventListener('click', (event) => {
         if (isOpen() && event.target.closest('a[href]')) setOpen(false);
+    });
+
+    // "Previous page" (Global pages' top bar): shown only when this tab has a page to go back to.
+    document.querySelectorAll('[data-back]').forEach((button) => {
+        if (window.history.length < 2) return;
+        button.hidden = false;
+        button.addEventListener('click', () => window.history.back());
     });
 
     // Escape closes the innermost open thing and puts the keyboard focus back on what opened it.
