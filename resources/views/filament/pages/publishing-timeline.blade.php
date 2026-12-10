@@ -14,9 +14,9 @@
 
         <div class="uls-gantt-toolbar">
             <div class="uls-gantt-nav" role="group" aria-label="Move the timeline">
-                <button type="button" wire:click="previous" aria-label="Earlier">‹</button>
+                <button type="button" wire:click="previous" aria-label="Earlier"><x-filament::icon icon="heroicon-m-chevron-left" class="uls-gantt-icon" /></button>
                 <button type="button" wire:click="today">Today</button>
-                <button type="button" wire:click="next" aria-label="Later">›</button>
+                <button type="button" wire:click="next" aria-label="Later"><x-filament::icon icon="heroicon-m-chevron-right" class="uls-gantt-icon" /></button>
                 <span class="uls-gantt-range">{{ $start->format('M j') }} – {{ $end->format('M j, Y') }}</span>
             </div>
             <div class="uls-gantt-nav" role="group" aria-label="Zoom">

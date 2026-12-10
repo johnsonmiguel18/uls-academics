@@ -52,11 +52,11 @@
                     {{-- Global pages: ways back to the previous page (menu.js shows it when there is one), the Academics
                          home and the main website. Labels: Site settings, Global engagement, Labels (back_*). --}}
                     @if ($isGlobal)<nav class="ac-topbar-back" aria-label="{{ Site::text('global.labels.back_nav') }}">
-                        <button type="button" data-back hidden><span aria-hidden="true">←</span> {{ Site::text('global.labels.back_previous') }}</button>
-                        <a href="{{ route('academics.index') }}"><span aria-hidden="true">←</span> {{ Site::text('global.labels.back_academics') }}</a>
+                        <button type="button" data-back hidden><x-ac-icon name="arrow-left" /> {{ Site::text('global.labels.back_previous') }}</button>
+                        <a href="{{ route('academics.index') }}"><x-ac-icon name="arrow-left" /> {{ Site::text('global.labels.back_academics') }}</a>
                     @endif
                     @if (Site::text('header.topbar_link_label') && Site::text('contact.main_site_url'))
-                        <a href="{{ Site::text('contact.main_site_url') }}">{{ Site::text('header.topbar_link_label') }} <span aria-hidden="true">↗</span></a>
+                        <a href="{{ Site::text('contact.main_site_url') }}">{{ Site::text('header.topbar_link_label') }} <x-ac-icon name="arrow-up-right" /></a>
                     @endif
                     @if ($isGlobal)</nav>@endif
                     @if (Site::get('header.show_contact'))
@@ -118,7 +118,7 @@
                     </form>
                 @endif
                 @if (! $isGlobal && Site::text('header.enroll_label') && Site::text('contact.enroll_url'))
-                    <a class="ac-button ac-button-light ac-nav-enroll" href="{{ Site::text('contact.enroll_url') }}" rel="noopener">{{ Site::text('header.enroll_label') }} <span aria-hidden="true">↗</span></a>
+                    <a class="ac-button ac-button-light ac-nav-enroll" href="{{ Site::text('contact.enroll_url') }}" rel="noopener">{{ Site::text('header.enroll_label') }} <x-ac-icon name="arrow-up-right" /></a>
                 @endif
             </nav>
 

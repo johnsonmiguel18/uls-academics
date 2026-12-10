@@ -42,8 +42,8 @@
 .gl-faq details { border-bottom: 1px solid var(--ac-line); }
 .gl-faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; color: var(--ac-link-deep); font-size: 17px; font-weight: 700; cursor: pointer; list-style: none; }
 .gl-faq summary::-webkit-details-marker { display: none; }
-.gl-faq summary::after { content: "+"; color: var(--ac-link); font-size: 22px; line-height: 1; }
-.gl-faq details[open] summary::after { content: "−"; }
+.gl-faq summary::after { flex: none; width: 22px; height: 22px; background: var(--ac-i-plus) center / 22px no-repeat; content: ""; }
+.gl-faq details[open] summary::after { background-image: var(--ac-i-minus); }
 .gl-faq details p { margin: 0 0 18px; color: var(--ac-muted); line-height: 1.7; }
 
 .gl-connect { color: #ffffff; background: var(--ac-navy-deep); }

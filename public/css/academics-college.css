@@ -17,8 +17,8 @@
 .ac-panel { margin-top: 20px; padding: 24px 26px; border: 1px solid var(--ac-line); border-top: 3px solid var(--ac-accent); border-radius: var(--ac-radius); }
 .ac-panel summary { list-style: none; cursor: pointer; }
 .ac-panel summary::-webkit-details-marker { display: none; }
-.ac-panel summary::after { content: "+"; float: right; margin-top: -26px; color: var(--ac-link); font-size: 20px; }
-.ac-panel[open] summary::after { content: "−"; }
+.ac-panel summary::after { content: ""; float: right; width: 20px; height: 20px; margin-top: -19px; background: var(--ac-i-plus) center / 20px no-repeat; }
+.ac-panel[open] summary::after { background-image: var(--ac-i-minus); }
 .ac-panel[open] summary h3 { margin-bottom: 12px; }
 .ac-panel h3 { margin: 0; color: var(--ac-link); font-family: inherit !important; font-size: 16px !important; font-weight: 700 !important; }
 .ac-panel .ac-prose { font-size: 15px; }
@@ -100,15 +100,15 @@
 /* Other links in the card stay clickable above the stretched name link */
 .ac-partner a:not(.ac-partner-link) { position: relative; z-index: 2; }
 .ac-partner-more { display: inline-flex; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--ac-link); font-size: 14px; font-weight: 600; }
-.ac-partner-more span { transition: transform 0.25s ease; }
-.ac-partner.is-linked:hover .ac-partner-more span { transform: translateX(4px); }
+.ac-partner-more .ac-icon { transition: transform 0.25s ease; }
+.ac-partner.is-linked:hover .ac-partner-more .ac-icon { transform: translateX(4px); }
 @media (max-width: 700px) {
     .ac-partner.is-linked:hover, .ac-partner.is-linked:focus-within { transform: none; } /* no lift on phones: taps, not hovers */
 }
 @media (prefers-reduced-motion: reduce) {
-    .ac-partner.is-linked, .ac-partner-logo, .ac-partner-more span { transition: none; }
+    .ac-partner.is-linked, .ac-partner-logo, .ac-partner-more .ac-icon { transition: none; }
     .ac-partner.is-linked:hover, .ac-partner.is-linked:focus-within, .ac-partner.is-linked:hover .ac-partner-logo,
-    .ac-partner.is-linked:hover .ac-partner-more span { transform: none; }
+    .ac-partner.is-linked:hover .ac-partner-more .ac-icon { transform: none; }
 }
 .ac-partner .ac-kicker { margin-bottom: 4px; font-size: 11px; }
 .ac-partner h3 { margin: 0; font-size: 21px; }
@@ -216,13 +216,10 @@ a.ac-linkage:hover { border-color: var(--ac-accent); }
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    color: #ffffff;
-    background: var(--ac-navy);
-    font-size: 11px;
-    font-weight: 700;
-    content: "✓";
+    background: var(--ac-i-tick) center / 22px no-repeat; /* a navy circle with a white tick */
+    content: "";
 }
-.ac-prose-grid ol > li::before { content: counter(ac-item); }
+.ac-prose-grid ol > li::before { color: #ffffff; background: var(--ac-navy); font-size: 11px; font-weight: 700; content: counter(ac-item); }
 
 /* Research: cluster + highlights on one row, focus areas across the width */
 .ac-subkicker-top { margin-top: 8px; }

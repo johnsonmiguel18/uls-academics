@@ -19,11 +19,11 @@
     @if (! empty($partner['links']))
         <p class="ac-partner-links">
             @foreach ($partner['links'] as $link)
-                @if (! empty($link['url']))<a href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? \App\Support\Site::text('college.labels.read_more') }} <span aria-hidden="true">→</span></a>@endif
+                @if (! empty($link['url']))<a href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? \App\Support\Site::text('college.labels.read_more') }} <x-ac-icon name="arrow-right" /></a>@endif
             @endforeach
         </p>
     @endif
     @if ($slug !== '' && \App\Support\Site::text('global.labels.partner_card_more'))
-        <span class="ac-partner-more" aria-hidden="true">{{ \App\Support\Site::text('global.labels.partner_card_more') }} <span>→</span></span>
+        <span class="ac-partner-more" aria-hidden="true">{{ \App\Support\Site::text('global.labels.partner_card_more') }} <x-ac-icon name="arrow-right" /></span>
     @endif
 </article>

@@ -994,6 +994,7 @@ html:not(.dark) .fi-fo-builder-item-header {
 .uls-gantt-nav button:hover, .uls-gantt-new:hover { border-color: #192a8a; }
 .uls-gantt-nav button[aria-pressed="true"] { color: #ffffff; background: #192a8a; border-color: #192a8a; }
 .uls-gantt-new { color: #ffffff; background: #192a8a; border-color: #192a8a; }
+.uls-gantt-nav .uls-gantt-icon { display: block; width: 18px; height: 18px; margin: auto; }
 .uls-gantt-range { margin-left: 6px; color: var(--g-muted); font-size: 14px; font-weight: 600; }
 
 .uls-gantt {

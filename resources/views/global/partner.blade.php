@@ -58,7 +58,7 @@
             @if ($partner['links'])
                 <div class="ac-hero-actions">
                     @foreach ($partner['links'] as $link)
-                        @if (! empty($link['url']))<a class="ac-button ac-button-outline-light" href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? $link['url'] }} <span aria-hidden="true">↗</span></a>@endif
+                        @if (! empty($link['url']))<a class="ac-button ac-button-outline-light" href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? $link['url'] }} <x-ac-icon name="arrow-up-right" /></a>@endif
                     @endforeach
                 </div>
             @endif
@@ -103,7 +103,7 @@
     @endif
 
     <div class="ac-container gl-partner-back">
-        <a class="ac-link" href="{{ route('global.home') }}#partners"><span aria-hidden="true">←</span> {{ $label('partner_back') }}</a>
+        <a class="ac-link" href="{{ route('global.home') }}#partners"><x-ac-icon name="arrow-left" /> {{ $label('partner_back') }}</a>
     </div>
 </main>
 @endsection

@@ -10,7 +10,7 @@
             </div>
             <div class="ac-cta-actions">
                 @if (Site::text('cta.primary_label') && Site::text('cta.primary_url'))
-                    <a class="ac-button ac-button-light" href="{{ url(Site::text('cta.primary_url')) }}" rel="noopener">{{ Site::text('cta.primary_label') }} <span aria-hidden="true">↗</span></a>
+                    <a class="ac-button ac-button-light" href="{{ url(Site::text('cta.primary_url')) }}" rel="noopener">{{ Site::text('cta.primary_label') }} <x-ac-icon name="arrow-up-right" /></a>
                 @endif
                 @if (Site::text('cta.secondary_label') && Site::text('cta.secondary_url'))
                     <a class="ac-button ac-button-outline-light" href="{{ url(Site::text('cta.secondary_url')) }}">{{ Site::text('cta.secondary_label') }}</a>

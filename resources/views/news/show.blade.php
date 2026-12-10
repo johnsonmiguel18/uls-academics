@@ -93,13 +93,13 @@
             <nav class="article-pager" aria-label="{{ $label('story_nav') }}">
                 @if ($previousNews)
                     <a href="{{ route('news.show', $previousNews->slug) }}" rel="prev" class="article-pager-prev">
-                        <span class="article-pager-kicker"><span aria-hidden="true">←</span> {{ $label('previous_story') }}</span>
+                        <span class="article-pager-kicker"><x-ac-icon name="arrow-left" /> {{ $label('previous_story') }}</span>
                         <span class="article-pager-title">{{ $previousNews->title }}</span>
                     </a>
                 @endif
                 @if ($nextNews)
                     <a href="{{ route('news.show', $nextNews->slug) }}" rel="next" class="article-pager-next">
-                        <span class="article-pager-kicker">{{ $label('next_story') }} <span aria-hidden="true">→</span></span>
+                        <span class="article-pager-kicker">{{ $label('next_story') }} <x-ac-icon name="arrow-right" /></span>
                         <span class="article-pager-title">{{ $nextNews->title }}</span>
                     </a>
                 @endif
@@ -107,7 +107,7 @@
         @endif
 
         <a href="{{ route('news.index') }}" class="news-read">
-            <span aria-hidden="true">←</span> {{ $label('back') }}
+            <x-ac-icon name="arrow-left" /> {{ $label('back') }}
         </a>
     </article>
 

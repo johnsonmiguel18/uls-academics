@@ -182,7 +182,7 @@
                             @include('academics.partials.section-head', ['id' => 'sdg-heading'])
                             <p>{{ Site::text('global.sdg_text') }}</p>
                             @if ($label('sdg_link'))
-                                <a class="ac-button ac-button-ghost" href="{{ route('sdgs.show', 17) }}">{{ $label('sdg_link') }} <span aria-hidden="true">→</span></a>
+                                <a class="ac-button ac-button-ghost" href="{{ route('sdgs.show', 17) }}">{{ $label('sdg_link') }} <x-ac-icon name="arrow-right" /></a>
                             @endif
                         </div>
                     </div>

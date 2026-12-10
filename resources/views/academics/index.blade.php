@@ -93,7 +93,7 @@
                                                 <span class="ac-college-level">{{ \App\Models\Term::label('level', $college->level) }}</span>
                                                 <strong>{{ $college->name }}</strong>
                                                 <span class="ac-muted">{{ trans_choice(':count program|:count programs', $college->programs_count) }}@if ($college->dean_name) · {{ \Illuminate\Support\Str::before($college->dean_title ?? '', ',') ?: '' }}{{ $college->dean_title ? ': ' : '' }}{{ $college->dean_name }}@endif</span>
-                                                @if (Site::text('home.college_card_link'))<span class="ac-link">{{ Site::text('home.college_card_link') }} <span aria-hidden="true">→</span></span>@endif
+                                                @if (Site::text('home.college_card_link'))<span class="ac-link">{{ Site::text('home.college_card_link') }} <x-ac-icon name="arrow-right" /></span>@endif
                                             </span>
                                         </a>
                                     </li>

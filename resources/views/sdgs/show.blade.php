@@ -70,7 +70,7 @@
                                     <p>{{ $project['description'] ?? '' }}@if (! empty($project['year'])) ({{ $project['year'] }})@endif</p>
                                     <div class="ac-project-foot">
                                         <a href="{{ route('academics.college', $item['college']) }}#sdgs">{{ $item['college']->short_name ?: $item['college']->name }}</a>
-                                        @if (! empty($project['url']))<a href="{{ $project['url'] }}" rel="noopener">{{ $label('read_more') }} <span aria-hidden="true">→</span></a>@endif
+                                        @if (! empty($project['url']))<a href="{{ $project['url'] }}" rel="noopener">{{ $label('read_more') }} <x-ac-icon name="arrow-right" /></a>@endif
                                     </div>
                                 </li>
                             @endforeach
@@ -102,9 +102,9 @@
 
     <nav class="ac-section ac-sdg-pager" aria-label="{{ $label('breadcrumb') }}">
         <div class="ac-container">
-            @if ($previous)<a href="{{ route('sdgs.show', $previous) }}"><span aria-hidden="true">←</span> {{ $label('previous') }}: {{ $previous }}</a>@else<span></span>@endif
+            @if ($previous)<a href="{{ route('sdgs.show', $previous) }}"><x-ac-icon name="arrow-left" /> {{ $label('previous') }}: {{ $previous }}</a>@else<span></span>@endif
             <a href="{{ route('sdgs.index') }}">{{ $label('all_goals') }}</a>
-            @if ($next)<a href="{{ route('sdgs.show', $next) }}">{{ $label('next') }}: {{ $next }} <span aria-hidden="true">→</span></a>@else<span></span>@endif
+            @if ($next)<a href="{{ route('sdgs.show', $next) }}">{{ $label('next') }}: {{ $next }} <x-ac-icon name="arrow-right" /></a>@else<span></span>@endif
         </div>
     </nav>
 </main>

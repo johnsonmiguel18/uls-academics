@@ -83,7 +83,7 @@
                 @endif
                 <div class="ac-hero-actions">
                     @if ($enrollUrl && $label('apply'))
-                        <a class="ac-button ac-button-light" href="{{ $enrollUrl }}" rel="noopener">{{ $label('apply') }} <span aria-hidden="true">↗</span></a>
+                        <a class="ac-button ac-button-light" href="{{ $enrollUrl }}" rel="noopener">{{ $label('apply') }} <x-ac-icon name="arrow-up-right" /></a>
                     @endif
                     @if ($program->curriculum_file && $label('download_curriculum'))
                         <a class="ac-button ac-button-outline-light" href="{{ asset('storage/' . $program->curriculum_file) }}" target="_blank" rel="noopener">{{ $label('download_curriculum') }}</a>
@@ -131,7 +131,7 @@
                         @case('admission')
                             <div class="ac-admission">
                                 @if ($label('admission_text'))<p>{{ $label('admission_text') }}</p>@endif
-                                <a class="ac-button" href="{{ Site::text('contact.admission_url') }}" rel="noopener">{{ $label('admission_button') }} <span aria-hidden="true">↗</span></a>
+                                <a class="ac-button" href="{{ Site::text('contact.admission_url') }}" rel="noopener">{{ $label('admission_button') }} <x-ac-icon name="arrow-up-right" /></a>
                             </div>
                             @break
                         @case('curriculum')
