@@ -16,9 +16,10 @@
     @endif
     @if (! empty($partner['description']))<p>{{ $partner['description'] }}</p>@endif
     @include('academics.partials.sdgs', ['sdgs' => $partner['sdgs'] ?? []])
-    @if (! empty($partner['links']))
+    @if (! empty($partner['website']) || ! empty($partner['links']))
         <p class="ac-partner-links">
-            @foreach ($partner['links'] as $link)
+            @if (! empty($partner['website']))@include('academics.partials.partner-visit', ['class' => 'ac-partner-visit'])@endif
+            @foreach ($partner['links'] ?? [] as $link)
                 @if (! empty($link['url']))<a href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? \App\Support\Site::text('college.labels.read_more') }} <x-ac-icon name="arrow-right" /></a>@endif
             @endforeach
         </p>

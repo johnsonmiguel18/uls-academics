@@ -301,3 +301,15 @@ a.ac-linkage:hover { border-color: var(--ac-accent); }
     .ac-org-unit::before,
     .ac-org-unit::after { display: none; }
 }
+
+/* "Visit now" on a partner card: the partner's own website, a two-part button (words, then a darker end with » ) */
+.ac-partner-links a.ac-partner-visit {
+    display: inline-flex; align-items: stretch; min-height: 34px; padding: 0; overflow: hidden;
+    border-radius: 6px; color: #ffffff; background: var(--ac-navy);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ac-partner-visit > span:first-child { display: inline-flex; align-items: center; padding: 0 12px; }
+.ac-partner-visit .ac-visit-end { display: inline-flex; align-items: center; padding: 0 10px; background: var(--ac-navy-deep); }
+.ac-partner-visit .ac-icon { stroke-width: 2.5; }
+.ac-partner-links a.ac-partner-visit:hover { background: var(--ac-navy-deep); }
+.ac-partner-links a.ac-partner-visit:focus-visible { outline: 3px solid var(--ac-link); outline-offset: 2px; }
