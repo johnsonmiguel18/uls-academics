@@ -431,6 +431,7 @@ class SiteContentSeeder extends Seeder
                     'address_heading' => 'Visit us',
                     // Partner cards and each partner's page (/global/partners/{name})
                     'partner_card_more' => 'News and events',
+                    'visit_website' => 'Visit now',
                     'partners_breadcrumb' => 'Partners',
                     'partner_colleges' => 'Working with',
                     'partner_news' => 'News',
@@ -468,6 +469,7 @@ class SiteContentSeeder extends Seeder
             ],
             'a11y' => [
                 'skip_link' => 'Skip to content',
+                'partner_website' => '(:name website)',
                 'home_link' => ':name home',
                 'breadcrumb' => 'Breadcrumb',
                 'open_menu' => 'Open menu',

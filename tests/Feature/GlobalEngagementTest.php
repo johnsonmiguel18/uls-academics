@@ -180,4 +180,23 @@ class GlobalEngagementTest extends TestCase
             ->assertSee('storage/partners/ncnu.png', false)
             ->assertSee('Philippine National Red Cross, Santiago City Chapter');
     }
+    public function test_partner_website_shows_as_visit_now_and_qcsp_gets_its_links(): void
+    {
+        $this->content();
+        $this->setting('global.partners', [['name' => 'Quantum Computing Society of the Philippines (QCSP)', 'scope' => 'local']]);
+
+        // The migration fills QCSP's website and social links (only while they are empty).
+        (require database_path('migrations/2026_12_13_100000_add_qcsp_website_and_links.php'))->up();
+        $qcsp = collect(Site::get('global.partners'))->first();
+        $this->assertSame('https://www.qcsp.ph/', $qcsp['website']);
+        $this->assertSame(['Facebook', 'LinkedIn'], array_column($qcsp['links'], 'label'));
+
+        $card = $this->get(route('global.home'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<a class="ac-partner-visit" href="https://www.qcsp.ph/" rel="noopener"><span>Visit now</span><span class="sr-only"> \(Quantum Computing Society of the Philippines \(QCSP\) website\)</span>#', $card);
+        $this->assertStringContainsString('href="https://www.facebook.com/QCSP.ph"', $card);
+
+        $this->get(route('global.partner', 'quantum-computing-society-of-the-philippines-qcsp'))->assertOk()
+            ->assertSee('class="ac-button ac-button-light" href="https://www.qcsp.ph/"', false)
+            ->assertSee('href="https://www.linkedin.com/company/qcsp"', false);
+    }
 }

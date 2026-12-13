@@ -55,8 +55,9 @@
                     @if ($partner['university_wide']){{ $label('university_wide') }}@endif
                 </p>
             @endif
-            @if ($partner['links'])
+            @if (! empty($partner['website']) || $partner['links'])
                 <div class="ac-hero-actions">
+                    @if (! empty($partner['website']))@include('academics.partials.partner-visit', ['class' => 'ac-button ac-button-light'])@endif
                     @foreach ($partner['links'] as $link)
                         @if (! empty($link['url']))<a class="ac-button ac-button-outline-light" href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] ?? $link['url'] }} <x-ac-icon name="arrow-up-right" /></a>@endif
                     @endforeach

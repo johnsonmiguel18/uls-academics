@@ -44,7 +44,7 @@ class Partners
         }
 
         $main = $entries->firstWhere('college', null) ?? $entries->first();
-        foreach (['logo', 'type', 'country', 'description', 'period', 'aliases'] as $field) {
+        foreach (['logo', 'type', 'country', 'description', 'period', 'aliases', 'website'] as $field) {
             $main[$field] = filled($main[$field] ?? null) ? $main[$field] : $entries->pluck($field)->filter()->first();
         }
         $main['links'] = $entries->pluck('links')->filter()->flatten(1)->unique('url')->values()->all();

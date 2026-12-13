@@ -34,8 +34,10 @@ class PartnerFields
                 TextInput::make('period')->placeholder('Since 2023, 2025–2026, Ongoing...'),
                 Select::make('sdgs')->label('SDGs')->options(fn () => Sdg::options())->multiple(),
                 Textarea::make('description')->rows(3)->columnSpanFull(),
-                Repeater::make('links')
-                    ->schema([TextInput::make('label')->required(), TextInput::make('url')->url()->required()])
+                TextInput::make('website')->label('Website')->url()->placeholder('https://...')->columnSpanFull()
+                    ->helperText('The partner\'s own website, shown as the "Visit now" button on its card and page.'),
+                Repeater::make('links')->label('Social media and other links')
+                    ->schema([TextInput::make('label')->required()->placeholder('Facebook, LinkedIn, Agreement...'), TextInput::make('url')->url()->required()])
                     ->columns(2)->defaultItems(0)->columnSpanFull()->addActionLabel('Add link'),
             ])
             ->columns(2)

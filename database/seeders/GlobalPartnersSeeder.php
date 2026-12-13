@@ -17,7 +17,16 @@ use Illuminate\Support\Facades\Storage;
  */
 class GlobalPartnersSeeder extends Seeder
 {
-    /** [name, type, local|international, country, logo file in data/partners or null] */
+    /** QCSP's website and social media pages, as listed on its own site (www.qcsp.ph). */
+    public const QCSP = [
+        'website' => 'https://www.qcsp.ph/',
+        'links' => [
+            ['label' => 'Facebook', 'url' => 'https://www.facebook.com/QCSP.ph'],
+            ['label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/qcsp'],
+        ],
+    ];
+
+    /** [name, type, local|international, country, logo file in data/partners or null, optional website and links] */
     public const PARTNERS = [
         ['Universidade da Paz (UNPAZ)', 'Partner university', 'international', 'Dili, Timor-Leste', 'unpaz.jpg'],
         ['National Chi Nan University (NCNU)', 'Partner university', 'international', 'Taiwan', 'ncnu.png'],
@@ -31,7 +40,7 @@ class GlobalPartnersSeeder extends Seeder
         ['De La Salle University-Dasmariñas (DLSU-D)', 'Partner university', 'local', 'Dasmariñas, Cavite', 'dlsu-dasmarinas.png'],
         ['Philippine National Volunteer Service Coordinating Agency (PNVSCA)', 'Agency partner', 'local', 'Philippines', 'pnvsca.png'],
         ['Philippine National Red Cross, Santiago City Chapter', 'Agency partner', 'local', 'Santiago City, Isabela', 'red-cross-santiago.png'],
-        ['Quantum Computing Society of the Philippines (QCSP)', 'Professional organization', 'local', 'Philippines', null],
+        ['Quantum Computing Society of the Philippines (QCSP)', 'Professional organization', 'local', 'Philippines', null, self::QCSP],
     ];
 
     public function run(): void
@@ -42,7 +51,8 @@ class GlobalPartnersSeeder extends Seeder
         $known = collect($partners)->pluck('name')->map(fn ($n) => mb_strtolower(trim((string) $n)))->all();
         $added = 0;
 
-        foreach (self::PARTNERS as [$name, $type, $scope, $country, $logo]) {
+        foreach (self::PARTNERS as $row) {
+            [$name, $type, $scope, $country, $logo, $more] = $row + [5 => []];
             if (in_array(mb_strtolower($name), $known, true)) {
                 continue;
             }
@@ -52,7 +62,7 @@ class GlobalPartnersSeeder extends Seeder
                 'scope' => $scope,
                 'country' => $country,
                 'logo' => $logo ? $this->logo($logo) : null,
-            ], fn ($v) => $v !== null);
+            ], fn ($v) => $v !== null) + $more;
             $added++;
         }
 
