@@ -40,7 +40,7 @@ class GlobalPartnersSeeder extends Seeder
         ['De La Salle University-Dasmariñas (DLSU-D)', 'Partner university', 'local', 'Dasmariñas, Cavite', 'dlsu-dasmarinas.png'],
         ['Philippine National Volunteer Service Coordinating Agency (PNVSCA)', 'Agency partner', 'local', 'Philippines', 'pnvsca.png'],
         ['Philippine National Red Cross, Santiago City Chapter', 'Agency partner', 'local', 'Santiago City, Isabela', 'red-cross-santiago.png'],
-        ['Quantum Computing Society of the Philippines (QCSP)', 'Professional organization', 'local', 'Philippines', null, self::QCSP],
+        ['Quantum Computing Society of the Philippines (QCSP)', 'Professional organization', 'local', 'Philippines', 'qcsp.png', self::QCSP],
     ];
 
     public function run(): void
@@ -61,7 +61,7 @@ class GlobalPartnersSeeder extends Seeder
                 'type' => $type,
                 'scope' => $scope,
                 'country' => $country,
-                'logo' => $logo ? $this->logo($logo) : null,
+                'logo' => $logo ? self::logo($logo) : null,
             ], fn ($v) => $v !== null) + $more;
             $added++;
         }
@@ -77,7 +77,7 @@ class GlobalPartnersSeeder extends Seeder
     }
 
     /** Copies a logo onto the public disk (partners/), keeping a file already there, and returns its path. */
-    private function logo(string $file): string
+    public static function logo(string $file): string
     {
         $disk = Storage::disk('public');
         if (! $disk->exists("partners/$file")) {
