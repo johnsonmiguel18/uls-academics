@@ -62,6 +62,38 @@ php artisan permission:assign-role super_admin 1   # 1 = that user's id
 
 Suggested address: `academics.uls.edu.ph`. Point the main website's **Academics** menu there.
 
+## Deploying
+
+Every push to `main` deploys automatically (`.github/workflows/deploy.yml`); it can also be started by hand from
+GitHub: **Actions → Deploy → Run workflow**. The workflow:
+
+1. runs all tests (nothing is deployed when one fails);
+2. installs the PHP packages without development tools, copies Filament's files into `public/` and builds the
+   site's script (so the server needs neither Composer nor Node.js);
+3. uploads the code over SSH: only changed files, never `.env`, `storage/` (uploads), the database or tests;
+4. runs `migrate --force`, `db:seed --class=SiteContentSeeder --force` (fills new labels only), `optimize` and
+   `cache:clear` on the server, then checks that the site answers.
+
+The server needs PHP 8.4 on the command line and SSH login with a key. Set up once:
+
+1. On your own computer, make a key just for deploying: `ssh-keygen -t ed25519 -f uls-deploy -N ""`.
+2. Add `uls-deploy.pub` to the server account's `~/.ssh/authorized_keys` (or the hosting panel's SSH Access page).
+3. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | The server's SSH address (the origin server, not the Cloudflare address) |
+| `DEPLOY_USER` | The SSH user name |
+| `DEPLOY_SSH_KEY` | The whole content of the private key file `uls-deploy` |
+| `DEPLOY_KNOWN_HOSTS` | The output of `ssh-keyscan -p <port> <host>`, so the workflow only talks to that server |
+| `DEPLOY_PATH` | The app folder on the server, the one that holds `artisan` |
+| `DEPLOY_PORT` | Optional; SSH port when it is not 22 |
+| `DEPLOY_PHP` | Optional; full path of PHP 8.4 when `php` on the server is another version |
+| `DEPLOY_URL` | Optional; e.g. `https://global.uls.edu.ph/`, checked after each deploy |
+
+Until the first five are set, pushes still run the tests and the deploy step is skipped with a warning.
+The server's `.env` is edited on the server only (see Security for the production values).
+
 ## Public site
 
 | URL | Page |

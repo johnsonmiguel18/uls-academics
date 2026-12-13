@@ -1,0 +1,123 @@
+name: Deploy
+
+# On every push to main (and from the Actions tab: Deploy > Run workflow): run the tests, then build the site and
+# upload it to the server over SSH. The server needs PHP 8.4 and SSH key login; rsync is used when it is there.
+# Settings are repository secrets (README, "Deploying"). Until they are added, the deploy step is skipped.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, zip, mbstring, fileinfo, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/phpunit
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DEPLOY_PHP: ${{ secrets.DEPLOY_PHP }}
+      DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+    steps:
+      - name: Check the deploy settings
+        id: settings
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Not deployed. Add these repository secrets first (README, Deploying):$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.settings.outputs.ready == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, zip, mbstring, fileinfo
+          coverage: none
+      - name: Install PHP packages (no dev tools); also copies Filament's scripts and styles into public/
+        if: steps.settings.outputs.ready == 'true'
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the site's script (obfuscated, into public/build)
+        if: steps.settings.outputs.ready == 'true'
+        run: npm ci && npm run build
+
+      - name: Prepare the release folder and the SSH key
+        if: steps.settings.outputs.ready == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          rsync -a --exclude-from=.github/deploy-exclude.txt ./ "$RUNNER_TEMP/release/"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/deploy_key -p ${DEPLOY_PORT:-22} -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+
+      - name: Upload to the server
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          target=$(printf '%q' "$DEPLOY_PATH")
+          if $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'command -v rsync' > /dev/null; then
+            # Only changed files are sent, and they replace the old ones at the end, all at once.
+            rsync -rlc --compress --delay-updates -e "$SSH" "$RUNNER_TEMP/release/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          else
+            tar -czf - -C "$RUNNER_TEMP/release" . | $SSH "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $target && tar -xzf - -C $target"
+          fi
+
+      - name: Update the database and caches on the server
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          php=$(printf '%q' "${DEPLOY_PHP:-php}")
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "cd $(printf '%q' "$DEPLOY_PATH") \
+            && $php artisan migrate --force \
+            && $php artisan db:seed --class=SiteContentSeeder --force \
+            && $php artisan optimize \
+            && $php artisan cache:clear"
+
+      - name: Check that the site answers
+        if: steps.settings.outputs.ready == 'true' && env.DEPLOY_URL != ''
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$DEPLOY_URL")
+          echo "$DEPLOY_URL answered $code"
+          [ "$code" -lt 400 ]
