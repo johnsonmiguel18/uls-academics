@@ -1,0 +1,18 @@
+# Files the deploy workflow never uploads to the server (rsync filter syntax; a leading / means the project root).
+# The server keeps its own .env, uploads (storage/) and database.
+/.git/
+/.github/
+/.env*
+/node_modules/
+/tests/
+/docs/
+/tools/
+/storage/
+/public/storage
+/public/hot
+/public/thumbs
+/database/*.sqlite
+/.phpunit.cache/
+/.phpunit.result.cache
+/.editorconfig
+/CLAUDE.md
