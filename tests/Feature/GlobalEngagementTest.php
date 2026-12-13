@@ -199,4 +199,25 @@ class GlobalEngagementTest extends TestCase
             ->assertSee('class="ac-button ac-button-light" href="https://www.qcsp.ph/"', false)
             ->assertSee('href="https://www.linkedin.com/company/qcsp"', false);
     }
+
+    public function test_qcsp_gets_its_logo_unless_one_was_uploaded(): void
+    {
+        Storage::fake('public');
+        $this->content();
+        $this->setting('global.partners', [
+            ['name' => 'Quantum Computing Society of the Philippines (QCSP)', 'scope' => 'local'],
+            ['name' => 'Panpacific University', 'scope' => 'local'],
+        ]);
+        $migration = require database_path('migrations/2026_12_13_110000_add_qcsp_logo.php');
+
+        $migration->up();
+        $this->assertSame('partners/qcsp.png', Site::get('global.partners')[0]['logo']);
+        $this->assertArrayNotHasKey('logo', Site::get('global.partners')[1]);
+        Storage::disk('public')->assertExists('partners/qcsp.png');
+        $this->get(route('global.home'))->assertOk()->assertSee('storage/partners/qcsp.png', false);
+
+        $this->setting('global.partners', [['name' => 'Quantum Computing Society of the Philippines (QCSP)', 'logo' => 'partners/uploaded.png']]);
+        $migration->up();
+        $this->assertSame('partners/uploaded.png', Site::get('global.partners')[0]['logo']);
+    }
 }
